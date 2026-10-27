@@ -137,5 +137,17 @@
     },
     "eco_score": 54.0,
     "grade": "C"
+  },
+  {
+    "id": "f08bbc8aa2b24d6396bae3732c6eb01d",
+    "timestamp": "2026-10-27T22:35:39",
+    "filename": "f08bbc8aa2b24d6396bae3732c6eb01d.jpg",
+    "annotated": "f08bbc8aa2b24d6396bae3732c6eb01d_annotated.jpg",
+    "num_items": 3,
+    "materials": {
+      "plastic": 3
+    },
+    "eco_score": 54.0,
+    "grade": "C"
   }
 ]
