@@ -53,19 +53,6 @@
     "grade": "C"
   },
   {
-    "id": "98e497d626a44377a6a75a8dbf0eb3c8",
-    "timestamp": "2026-10-09T21:57:06",
-    "filename": "98e497d626a44377a6a75a8dbf0eb3c8.jpg",
-    "annotated": "98e497d626a44377a6a75a8dbf0eb3c8_annotated.jpg",
-    "num_items": 2,
-    "materials": {
-      "metal": 1,
-      "plastic": 1
-    },
-    "eco_score": 54.2,
-    "grade": "C"
-  },
-  {
     "id": "0308146b0fe54e6387a632101c96642f",
     "timestamp": "2026-10-09T22:06:22",
     "filename": "0308146b0fe54e6387a632101c96642f.jpg",
@@ -127,18 +114,6 @@
     "grade": "C"
   },
   {
-    "id": "02c0c7a8a92d4d75918c9e3840626373",
-    "timestamp": "2026-10-26T18:56:49",
-    "filename": "02c0c7a8a92d4d75918c9e3840626373.jpg",
-    "annotated": "02c0c7a8a92d4d75918c9e3840626373_annotated.jpg",
-    "num_items": 3,
-    "materials": {
-      "plastic": 3
-    },
-    "eco_score": 54.0,
-    "grade": "C"
-  },
-  {
     "id": "f08bbc8aa2b24d6396bae3732c6eb01d",
     "timestamp": "2026-10-27T22:35:39",
     "filename": "f08bbc8aa2b24d6396bae3732c6eb01d.jpg",
@@ -149,5 +124,104 @@
     },
     "eco_score": 54.0,
     "grade": "C"
+  },
+  {
+    "id": "13c8f42c6d7f43b4934d26a0ebc4d904",
+    "timestamp": "2026-11-02T19:44:46",
+    "filename": "13c8f42c6d7f43b4934d26a0ebc4d904.jpg",
+    "annotated": "13c8f42c6d7f43b4934d26a0ebc4d904_annotated.jpg",
+    "num_items": 3,
+    "materials": {
+      "plastic": 3
+    },
+    "eco_score": 54.0,
+    "grade": "C"
+  },
+  {
+    "id": "c70b1fb51d3b42258059544f69c51133",
+    "timestamp": "2026-11-03T11:48:13",
+    "filename": "c70b1fb51d3b42258059544f69c51133.jpg",
+    "annotated": "c70b1fb51d3b42258059544f69c51133_annotated.jpg",
+    "num_items": 7,
+    "materials": {
+      "plastic": 7
+    },
+    "eco_score": 44.1,
+    "grade": "C"
+  },
+  {
+    "id": "899251f9c3fe4508a334396c1a29c3a4",
+    "timestamp": "2026-11-03T11:51:59",
+    "filename": "899251f9c3fe4508a334396c1a29c3a4.jpg",
+    "annotated": "899251f9c3fe4508a334396c1a29c3a4_annotated.jpg",
+    "num_items": 4,
+    "materials": {
+      "plastic": 3,
+      "cardboard": 1
+    },
+    "eco_score": 38.3,
+    "grade": "D"
+  },
+  {
+    "id": "11626e1b31a9452e8f6fc664d81ba1fb",
+    "timestamp": "2026-12-07T20:08:38",
+    "filename": "11626e1b31a9452e8f6fc664d81ba1fb.jpg",
+    "annotated": "11626e1b31a9452e8f6fc664d81ba1fb_annotated.jpg",
+    "num_items": 5,
+    "materials": {
+      "plastic": 5
+    },
+    "eco_score": 9.4,
+    "grade": "D"
+  },
+  {
+    "id": "d9969152a0b34c0ba9d1c80f4108aaaf",
+    "timestamp": "2026-12-07T20:09:44",
+    "filename": "d9969152a0b34c0ba9d1c80f4108aaaf.jpg",
+    "annotated": "d9969152a0b34c0ba9d1c80f4108aaaf_annotated.jpg",
+    "num_items": 4,
+    "materials": {
+      "plastic": 4
+    },
+    "eco_score": 27.8,
+    "grade": "D"
+  },
+  {
+    "id": "4822c9cdf013431280ebdde23cd4ae27",
+    "timestamp": "2026-12-07T20:33:53",
+    "filename": "4822c9cdf013431280ebdde23cd4ae27.jpg",
+    "annotated": "4822c9cdf013431280ebdde23cd4ae27_annotated.jpg",
+    "num_items": 9,
+    "materials": {
+      "plastic": 8,
+      "cardboard": 1
+    },
+    "eco_score": 22.2,
+    "grade": "D"
+  },
+  {
+    "id": "fe4b80fe118647ec954e7546db6a2e07",
+    "timestamp": "2026-12-07T20:55:23",
+    "filename": "fe4b80fe118647ec954e7546db6a2e07.jpg",
+    "annotated": "fe4b80fe118647ec954e7546db6a2e07_annotated.jpg",
+    "num_items": 9,
+    "materials": {
+      "plastic": 8,
+      "cardboard": 1
+    },
+    "eco_score": 22.2,
+    "grade": "D"
+  },
+  {
+    "id": "8b1ac18e8a154bf5b16c3d28df7a5f8c",
+    "timestamp": "2026-12-07T21:29:55",
+    "filename": "8b1ac18e8a154bf5b16c3d28df7a5f8c.jpg",
+    "annotated": "8b1ac18e8a154bf5b16c3d28df7a5f8c_annotated.jpg",
+    "num_items": 4,
+    "materials": {
+      "plastic": 4
+    },
+    "eco_score": 27.8,
+    "grade": "D"
   }
 ]

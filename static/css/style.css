@@ -1399,3 +1399,55 @@ details img { margin-top: .75rem; }
   background: rgba(16, 185, 129, 0.2);
   color: #6ee7b7;
 }
+/* --- NEW UPLOAD BOX STYLES --- */
+.upload-container {
+    border: 2px dashed #9ca3af;
+    border-radius: 12px;
+    padding: 40px 20px;
+    text-align: center;
+    background-color: #f9fafb;
+    cursor: pointer;
+    transition: all 0.3s ease;
+    margin-bottom: 20px;
+}
+
+.upload-container:hover {
+    border-color: #10b981;
+    background-color: #f0fdf4;
+}
+
+.upload-container h3 {
+    margin: 0 0 10px 0;
+    color: #1f2937;
+}
+
+/* Makes the disabled button look faded */
+button:disabled {
+    background-color: #9ca3af !important;
+    cursor: not-allowed;
+}
+.upload-container {
+    border: 2px dashed #9ca3af;
+    border-radius: 12px;
+    padding: 40px 20px;
+    text-align: center;
+    background-color: #f9fafb;
+    cursor: pointer;
+    transition: all 0.3s ease;
+    margin-bottom: 20px;
+}
+
+.upload-container:hover {
+    border-color: #10b981;
+    background-color: #f0fdf4;
+}
+
+.upload-container h3 {
+    margin: 0 0 10px 0;
+    color: #1f2937;
+}
+
+button:disabled {
+    background-color: #9ca3af !important;
+    cursor: not-allowed;
+}

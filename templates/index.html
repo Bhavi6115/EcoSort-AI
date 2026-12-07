@@ -33,7 +33,7 @@
     <header class="hero">
       <h1>Smart Waste Segregation</h1>
       <p class="tagline">Upload a photo — detect, classify, and get disposal guidance instantly.</p>
-      <p class="sdg">Aligned with UN SDG 11 & 12</p>
+      <p class="sdg">Aligned with UN SDG 11 </p>
     </header>
 
     <div class="info-cards">
@@ -54,26 +54,125 @@
       </div>
     </div>
 
-    <form action="/predict" method="POST" enctype="multipart/form-data" class="upload-card">
-      <label for="image" class="dropzone" id="dropzone">
-        <input type="file" id="image" name="image" accept="image/*" required hidden>
-        <div class="dz-content">
-          <span class="dz-icon">📤</span>
-          <p><strong>Click to upload</strong> or drag &amp; drop</p>
-          <small>PNG, JPG, WEBP, HEIC — up to 8 MB</small>
+   <form action="/predict" method="POST" enctype="multipart/form-data" id="upload-form">
+    <div class="upload-container" id="drop-zone">
+        <!-- Hidden file input -->
+        <input type="file" name="image" id="file-input" accept="image/*" style="display: none;" required>
+        
+        <!-- Initial State: Upload Prompt -->
+        <div id="upload-content">
+            <div style="font-size: 50px; margin-bottom: 10px;">📸</div>
+            <h3>Drag & drop an image here</h3>
+            <p style="color: #6b7280;">or click to browse from your device</p>
         </div>
-      </label>
-
-      <div class="preview-wrap" id="previewWrap" hidden>
-        <img id="preview" alt="preview" />
-        <div class="preview-actions">
-          <button type="button" class="btn-ghost" id="replaceBtn">🔄 Replace</button>
-          <button type="button" class="btn-ghost btn-ghost-danger" id="removeBtn">✕ Remove</button>
+        
+        <!-- Selected State: Image Preview & Buttons -->
+        <div id="preview-container" style="display: none; text-align: center;">
+            <img id="image-preview" style="max-width: 100%; max-height: 300px; border-radius: 10px; margin-bottom: 15px;" />
+            
+            <div style="display: flex; gap: 10px; justify-content: center;">
+                <!-- Replace Button -->
+                <button type="button" id="replace-btn" class="btn-secondary" style="padding: 8px 16px; font-size: 14px;">
+                    🔄 Replace
+                </button>
+                <!-- Remove Button -->
+                <button type="button" id="remove-btn" class="btn-secondary" style="padding: 8px 16px; font-size: 14px; color: #dc2626; border-color: #fca5a5;">
+                    ❌ Remove
+                </button>
+            </div>
         </div>
-      </div>
+    </div>
 
-      <button type="submit" class="btn-primary" id="submitBtn" disabled>Analyze Waste</button>
-    </form>
+    <!-- Submit Button -->
+    <button type="submit" id="submit-btn" class="btn-primary" style="margin-top: 20px; width: 100%; padding: 15px; font-size: 16px;" disabled>
+        Analyze Waste
+    </button>
+</form>
+
+<script>
+    const dropZone = document.getElementById('drop-zone');
+    const fileInput = document.getElementById('file-input');
+    const preview = document.getElementById('image-preview');
+    const uploadContent = document.getElementById('upload-content');
+    const previewContainer = document.getElementById('preview-container');
+    const submitBtn = document.getElementById('submit-btn');
+    const form = document.getElementById('upload-form');
+    const removeBtn = document.getElementById('remove-btn');
+    const replaceBtn = document.getElementById('replace-btn');
+
+    // Click on the dashed box opens file browser (only if no image is selected)
+    dropZone.addEventListener('click', (e) => {
+        if (e.target !== removeBtn && e.target !== replaceBtn) {
+            if (previewContainer.style.display === 'none') {
+                fileInput.click();
+            }
+        }
+    });
+
+    // Replace button opens file browser
+    replaceBtn.addEventListener('click', (e) => {
+        e.stopPropagation();
+        fileInput.click();
+    });
+
+    // Remove button clears the image
+    removeBtn.addEventListener('click', (e) => {
+        e.stopPropagation();
+        fileInput.value = ''; // Clear the file input
+        preview.src = ''; // Clear the image source
+        previewContainer.style.display = 'none';
+        uploadContent.style.display = 'block';
+        submitBtn.disabled = true; // Disable submit button again
+    });
+
+    // Drag and Drop events
+    dropZone.addEventListener('dragover', (e) => {
+        e.preventDefault();
+        dropZone.style.borderColor = '#047857'; 
+        dropZone.style.backgroundColor = '#ecfdf5';
+    });
+
+    dropZone.addEventListener('dragleave', () => {
+        dropZone.style.borderColor = '#9ca3af';
+        dropZone.style.backgroundColor = '#f9fafb';
+    });
+
+    dropZone.addEventListener('drop', (e) => {
+        e.preventDefault();
+        dropZone.style.borderColor = '#9ca3af';
+        dropZone.style.backgroundColor = '#f9fafb';
+        const file = e.dataTransfer.files[0];
+        if (file && file.type.startsWith('image/')) {
+            fileInput.files = e.dataTransfer.files;
+            showPreview(file);
+        }
+    });
+
+    // Handle file selection
+    fileInput.addEventListener('change', (e) => {
+        const file = e.target.files[0];
+        if (file) showPreview(file);
+    });
+
+    // Show image preview
+    function showPreview(file) {
+        const reader = new FileReader();
+        reader.onload = (e) => {
+            preview.src = e.target.result;
+            uploadContent.style.display = 'none';
+            previewContainer.style.display = 'block';
+            submitBtn.disabled = false; 
+        };
+        reader.readAsDataURL(file);
+    }
+
+    // Show loading state on submit
+    form.addEventListener('submit', () => {
+        submitBtn.innerHTML = '⏳ Analyzing... Please wait';
+        submitBtn.style.opacity = '0.7';
+        submitBtn.disabled = true;
+    });
+</script>
 
     <p class="hint">
       💡 <strong>Tip:</strong> For best results, use a clear photo with good lighting. Multiple waste items in one image are supported.
@@ -97,14 +196,13 @@
         </div>
         <div class="info-block">
           <h4>🌍 SDG Alignment</h4>
-          <p>Directly supports <strong>UN SDG 11 (Sustainable Cities)</strong> and <strong>SDG 12 (Responsible Consumption)</strong> through better waste segregation at the source.</p>
+          <p>Directly supports <strong>UN SDG 11 (Sustainable Cities)</strong>  through better waste segregation at the source.</p>
         </div>
       </div>
     </section>
   </div>
 
-  <!-- ===================== FOOTER ===================== -->
-  <footer class="site-footer">
+ <footer class="site-footer">
     <div class="footer-content">
       <div class="footer-col">
         <div class="footer-brand">♻️ EcoSort AI</div>
@@ -116,6 +214,7 @@
           <li><a href="/">Scan Waste</a></li>
           <li><a href="/dashboard">Dashboard</a></li>
           <li><a href="/history">History</a></li>
+          <li><a href="/guide">Guide</a></li> 
         </ul>
       </div>
       <div class="footer-col">
@@ -128,10 +227,11 @@
       </div>
     </div>
     <div class="footer-bottom">
-      <p>Built as part of a college PBL project &middot; Aligned with UN SDG 11 &amp; 12</p>
+      <!-- CHANGED THIS LINE BELOW -->
+      <p>Developed for Avishkar Research Convention &middot; Aligned with UN SDG 11</p>
       <p class="footer-copy">&copy; 2026 EcoSort AI</p>
     </div>
-  </footer>
+</footer>
 
   <script src="{{ url_for('static', filename='js/main.js') }}"></script>
   <script src="{{ url_for('static', filename='js/theme.js') }}"></script>

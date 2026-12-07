@@ -107,7 +107,7 @@
     {% endif %}
   </div>
    <!-- ===================== FOOTER ===================== -->
-  <footer class="site-footer">
+ <footer class="site-footer">
     <div class="footer-content">
       <div class="footer-col">
         <div class="footer-brand">♻️ EcoSort AI</div>
@@ -119,7 +119,7 @@
           <li><a href="/">Scan Waste</a></li>
           <li><a href="/dashboard">Dashboard</a></li>
           <li><a href="/history">History</a></li>
-          <li>  <a href="/guide">Guide</a></li> 
+          <li><a href="/guide">Guide</a></li> 
         </ul>
       </div>
       <div class="footer-col">
@@ -132,10 +132,12 @@
       </div>
     </div>
     <div class="footer-bottom">
-      <p>Built as part of a college PBL project &middot; Aligned with UN SDG 11 &amp; 12</p>
+      <!-- CHANGED THIS LINE BELOW -->
+      <p>Developed for Avishkar Research Convention &middot; Aligned with UN SDG 11 </p>
       <p class="footer-copy">&copy; 2026 EcoSort AI</p>
     </div>
-  </footer>
+</footer>
+  
 
   <script id="dashboard-data" type="application/json">{{ {"materialTotals": material_totals, "history": history} | tojson }}</script>
   <script src="{{ url_for('static', filename='js/dashboard.js') }}"></script>

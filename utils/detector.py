@@ -53,19 +53,20 @@ BOX_COLORS = {
     "plastic":   (220, 60, 60, 255),
     "trash":     (80, 80, 80, 255),
 }
-
-
-def detect_objects(image: Image.Image, conf_threshold: float = 0.20):
+def detect_objects(image: Image.Image, conf_threshold: float = 0.05):
     """
     Run YOLOv8 (18-class TACO model) on a PIL image.
     Returns list of detections: [{bbox, label, taco_label, confidence}, ...]
     """
     img_array = np.array(image)
+    
+    # Global threshold is low (5%) so we don't miss plastic
     results = model(img_array, conf=conf_threshold, iou=0.45, verbose=False)
 
     img_h, img_w = img_array.shape[:2]
     img_area = img_h * img_w
-    min_area = img_area * 0.004   # ignore tiny noise boxes
+    
+    min_area = img_area * 0.001   
 
     raw = []
     for r in results:
@@ -82,6 +83,15 @@ def detect_objects(image: Image.Image, conf_threshold: float = 0.20):
 
             area = (x2 - x1) * (y2 - y1)
             if area < min_area:
+                continue
+
+            # 🚨 THE HACK: CLASS-SPECIFIC THRESHOLDS 🚨
+            # If it thinks it's metal, it better be at least 80% sure (kills the scooter)
+            if material == "metal" and conf < 0.80:
+                continue
+            
+            # If it thinks it's plastic, we trust it even at 5% (keeps the plastic)
+            if material == "plastic" and conf < 0.05:
                 continue
 
             raw.append({
@@ -108,7 +118,6 @@ def detect_objects(image: Image.Image, conf_threshold: float = 0.20):
             keep.append(d)
 
     return keep
-
 
 def draw_boxes(image: Image.Image, detections):
     """
@@ -179,4 +188,4 @@ def draw_boxes(image: Image.Image, detections):
         if bar_w > 0:
             draw.rectangle([x1, y2 + 4, x1 + bar_w, y2 + 4 + bar_h], fill=color)
 
-    return annotated 
+    return annotated
