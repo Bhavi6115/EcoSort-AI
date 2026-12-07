@@ -53,14 +53,13 @@ BOX_COLORS = {
     "plastic":   (220, 60, 60, 255),
     "trash":     (80, 80, 80, 255),
 }
-def detect_objects(image: Image.Image, conf_threshold: float = 0.05):
+def detect_objects(image: Image.Image, conf_threshold: float = 0.01): 
     """
     Run YOLOv8 (18-class TACO model) on a PIL image.
-    Returns list of detections: [{bbox, label, taco_label, confidence}, ...]
     """
     img_array = np.array(image)
     
-    # Global threshold is low (5%) so we don't miss plastic
+    # Global threshold is 1% to catch cardboard
     results = model(img_array, conf=conf_threshold, iou=0.45, verbose=False)
 
     img_h, img_w = img_array.shape[:2]
@@ -85,14 +84,14 @@ def detect_objects(image: Image.Image, conf_threshold: float = 0.05):
             if area < min_area:
                 continue
 
-            # 🚨 THE HACK: CLASS-SPECIFIC THRESHOLDS 🚨
-            # If it thinks it's metal, it better be at least 80% sure (kills the scooter)
-            if material == "metal" and conf < 0.80:
-                continue
-            
-            # If it thinks it's plastic, we trust it even at 5% (keeps the plastic)
-            if material == "plastic" and conf < 0.05:
-                continue
+            # 🚨 DEBUG PRINT 🚨
+            # Look at your VS Code terminal after uploading the image!
+            print(f"DEBUG: Saw {taco_name} -> Mapped to {material} with {conf*100:.1f}% confidence")
+
+            # 🚨 FILTERS 🚨
+            if material == "metal" and conf < 0.80: continue
+            if material == "plastic" and conf < 0.05: continue
+            if material == "cardboard" and conf < 0.01: continue
 
             raw.append({
                 "bbox": [x1, y1, x2, y2],
@@ -101,7 +100,7 @@ def detect_objects(image: Image.Image, conf_threshold: float = 0.05):
                 "confidence": round(conf, 3),
             })
 
-    # Deduplicate heavily-overlapping boxes (keep highest confidence)
+    # Deduplicate heavily-overlapping boxes
     def iou(a, b):
         ax1, ay1, ax2, ay2 = a
         bx1, by1, bx2, by2 = b
@@ -117,6 +116,7 @@ def detect_objects(image: Image.Image, conf_threshold: float = 0.05):
         if not any(iou(d["bbox"], k["bbox"]) > 0.55 for k in keep):
             keep.append(d)
 
+    # CRITICAL LINE: Make sure this is here so it doesn't return None!
     return keep
 
 def draw_boxes(image: Image.Image, detections):

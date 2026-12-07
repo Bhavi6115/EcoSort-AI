@@ -175,31 +175,6 @@
     "grade": "D"
   },
   {
-    "id": "d9969152a0b34c0ba9d1c80f4108aaaf",
-    "timestamp": "2026-12-07T20:09:44",
-    "filename": "d9969152a0b34c0ba9d1c80f4108aaaf.jpg",
-    "annotated": "d9969152a0b34c0ba9d1c80f4108aaaf_annotated.jpg",
-    "num_items": 4,
-    "materials": {
-      "plastic": 4
-    },
-    "eco_score": 27.8,
-    "grade": "D"
-  },
-  {
-    "id": "4822c9cdf013431280ebdde23cd4ae27",
-    "timestamp": "2026-12-07T20:33:53",
-    "filename": "4822c9cdf013431280ebdde23cd4ae27.jpg",
-    "annotated": "4822c9cdf013431280ebdde23cd4ae27_annotated.jpg",
-    "num_items": 9,
-    "materials": {
-      "plastic": 8,
-      "cardboard": 1
-    },
-    "eco_score": 22.2,
-    "grade": "D"
-  },
-  {
     "id": "fe4b80fe118647ec954e7546db6a2e07",
     "timestamp": "2026-12-07T20:55:23",
     "filename": "fe4b80fe118647ec954e7546db6a2e07.jpg",
@@ -213,15 +188,42 @@
     "grade": "D"
   },
   {
-    "id": "8b1ac18e8a154bf5b16c3d28df7a5f8c",
-    "timestamp": "2026-12-07T21:29:55",
-    "filename": "8b1ac18e8a154bf5b16c3d28df7a5f8c.jpg",
-    "annotated": "8b1ac18e8a154bf5b16c3d28df7a5f8c_annotated.jpg",
+    "id": "58587262c3c4421992c4eddf0136959f",
+    "timestamp": "2026-12-07T21:54:48",
+    "filename": "58587262c3c4421992c4eddf0136959f.jpg",
+    "annotated": "58587262c3c4421992c4eddf0136959f_annotated.jpg",
+    "num_items": 5,
+    "materials": {
+      "plastic": 5
+    },
+    "eco_score": 9.4,
+    "grade": "D"
+  },
+  {
+    "id": "268a8ac956784c6d9422417809cbf838",
+    "timestamp": "2026-12-07T21:55:48",
+    "filename": "268a8ac956784c6d9422417809cbf838.jpg",
+    "annotated": "268a8ac956784c6d9422417809cbf838_annotated.jpg",
     "num_items": 4,
     "materials": {
-      "plastic": 4
+      "trash": 3,
+      "plastic": 1
     },
-    "eco_score": 27.8,
+    "eco_score": 5.8,
+    "grade": "D"
+  },
+  {
+    "id": "22adc410021e4e088feeff24d0c417e2",
+    "timestamp": "2026-12-07T22:03:09",
+    "filename": "22adc410021e4e088feeff24d0c417e2.jpg",
+    "annotated": "22adc410021e4e088feeff24d0c417e2_annotated.jpg",
+    "num_items": 7,
+    "materials": {
+      "plastic": 4,
+      "trash": 2,
+      "cardboard": 1
+    },
+    "eco_score": 21.3,
     "grade": "D"
   }
 ]
