@@ -1,0 +1,247 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Report Issue — EcoSort AI</title>
+  <style>
+    :root {
+      --green: #059669;
+      --green-dark: #047857;
+      --text: #1f2937;
+      --muted: #6b7280;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: "Segoe UI", Calibri, Arial, sans-serif;
+      color: var(--text);
+      background: linear-gradient(180deg, #ecfdf5 0%, #f0fdfa 35%, #ffffff 100%);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+    }
+    main { flex: 1; }
+    .navbar {
+      background: #ffffff;
+      border-bottom: 1px solid #e5e7eb;
+      padding: 14px 40px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      position: sticky;
+      top: 0;
+      z-index: 50;
+    }
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 20px;
+      font-weight: 700;
+      color: var(--green-dark);
+      text-decoration: none;
+    }
+    .nav-links { display: flex; align-items: center; gap: 24px; }
+    .nav-links a {
+      text-decoration: none;
+      color: #374151;
+      font-size: 15px;
+      font-weight: 500;
+      padding-bottom: 2px;
+      border-bottom: 2px solid transparent;
+    }
+    .nav-links a:hover { color: var(--green); }
+    .nav-links a.active {
+      color: var(--green);
+      border-bottom-color: var(--green);
+      font-weight: 600;
+    }
+    .theme-btn {
+      width: 36px; height: 36px;
+      border-radius: 50%;
+      border: 1px solid #e5e7eb;
+      background: #fff;
+      cursor: pointer;
+      font-size: 16px;
+    }
+    .wrap { max-width: 760px; margin: 34px auto; padding: 0 20px; width: 100%; }
+    .card {
+      background: #fff;
+      border: 1px solid #d1fae5;
+      border-radius: 18px;
+      padding: 28px;
+      box-shadow: 0 8px 24px rgba(5, 150, 105, 0.07);
+    }
+    h2 { margin: 0 0 6px; color: var(--green-dark); font-size: 26px; }
+    .sub { color: #6b7280; font-size: 14px; margin: 0 0 20px; }
+    .success {
+      background: #dcfce7; border: 1px solid #16a34a; color: #166534;
+      padding: 12px 14px; border-radius: 10px; font-size: 14px; margin-bottom: 16px;
+    }
+    .success a { color: var(--green-dark); font-weight: 700; }
+    .info-banner {
+      background: #fffbeb; border: 1px solid #fde68a; color: #92400e;
+      padding: 10px 14px; border-radius: 10px; font-size: 13px; margin-bottom: 18px;
+    }
+    label { display: block; font-weight: 600; font-size: 14px; margin-bottom: 6px; }
+    select, input[type="text"], textarea {
+      width: 100%; font-family: inherit; font-size: 15px; padding: 11px 12px;
+      border: 1px solid #d1d5db; border-radius: 10px; margin-bottom: 16px; background: #fff;
+    }
+    select:focus, input:focus, textarea:focus {
+      outline: none; border-color: var(--green); box-shadow: 0 0 0 3px rgba(5,150,105,0.12);
+    }
+    input[type="file"] { margin-bottom: 16px; font-size: 14px; }
+    .btn {
+      background: var(--green); color: #fff; border: none;
+      padding: 11px 20px; border-radius: 10px; font-size: 15px; font-weight: 600;
+      cursor: pointer; text-decoration: none; display: inline-block;
+    }
+    .btn:hover { background: var(--green-dark); }
+    .btn-outline {
+      background: #fff; color: var(--green-dark); border: 1px solid var(--green); margin-left: 8px;
+    }
+    .note { font-size: 12.5px; color: #6b7280; margin-top: 16px; line-height: 1.5; }
+
+    .footer {
+      margin-top: 34px;
+      background: linear-gradient(135deg, #064e3b 0%, #047857 100%);
+      color: #ecfdf5;
+      padding: 32px 40px 16px;
+    }
+    .footer-inner {
+      max-width: 1100px;
+      margin: 0 auto;
+      display: grid;
+      grid-template-columns: 1.4fr 1fr 1.3fr;
+      gap: 26px;
+    }
+    .footer h4 { margin: 0 0 9px; font-size: 15px; color: #fff; }
+    .footer p { margin: 0; font-size: 13.5px; color: #d1fae5; line-height: 1.6; }
+    .footer-links { display: flex; flex-direction: column; gap: 5px; }
+    .footer a { font-size: 13.5px; color: #d1fae5; text-decoration: none; }
+    .footer a:hover { color: #fff; text-decoration: underline; }
+    .footer-bottom {
+      max-width: 1100px;
+      margin: 20px auto 0;
+      padding-top: 13px;
+      border-top: 1px solid rgba(255,255,255,0.18);
+      display: flex;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 8px;
+      font-size: 12.5px;
+      color: #a7f3d0;
+    }
+    @media (max-width: 900px) {
+      .navbar { padding: 14px 18px; }
+      .footer { padding: 24px 18px 14px; }
+      .footer-inner { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+  <header class="navbar">
+    <a class="brand" href="/">♻️ EcoSort AI</a>
+    <nav class="nav-links">
+      <a href="/">Scan</a>
+      <a href="/dashboard">Dashboard</a>
+      <a href="/report" class="active">Report</a>
+      <a href="/coordinator">Coordinator</a>
+      <a href="/history">History</a>
+      <a href="/guide">Guide</a>
+      <button class="theme-btn" title="Theme">🌙</button>
+    </nav>
+  </header>
+
+  <main>
+    <div class="wrap">
+      <div class="card">
+        <h2>Report a Waste Issue</h2>
+        <p class="sub">Report waste accumulation, missed collection, or segregation issues in your community.</p>
+
+        {% if submitted %}
+        <div class="success">
+          ✅ Report submitted successfully. <a href="/coordinator">Open Coordinator Dashboard →</a>
+        </div>
+        {% endif %}
+
+        <div class="info-banner">
+          <strong>Privacy note:</strong> Location and photo are optional. Only submit information you are comfortable sharing.
+        </div>
+
+        <form method="POST" action="/report" enctype="multipart/form-data">
+          <label>Issue type *</label>
+          <select name="issue_type" required>
+            <option value="waste_accumulation">Waste accumulation</option>
+            <option value="missed_collection">Missed collection</option>
+            <option value="mixed_waste">Mixed waste / segregation issue</option>
+          </select>
+
+          <label>Waste category (SWM 4 streams)</label>
+          <select name="category">
+            <option value="mixed">Mixed / unsure</option>
+            <option value="wet">Wet Waste — Green bin</option>
+            <option value="dry">Dry Waste — Blue bin</option>
+            <option value="sanitary">Sanitary Waste — Red bin</option>
+            <option value="special">Special Care Waste — Yellow bin</option>
+          </select>
+
+          <label>Location (optional)</label>
+          <input type="text" name="location" placeholder="Society / block / spot">
+
+          <label>Photo (optional)</label>
+          <input type="file" name="photo" accept="image/*">
+
+          <label>Note (optional)</label>
+          <textarea name="note" rows="3" placeholder="Describe the issue briefly, e.g., mixed waste dumped near gate since morning"></textarea>
+
+          <button type="submit" class="btn">Submit Report</button>
+          <a href="/" class="btn btn-outline">Cancel</a>
+        </form>
+
+        <p class="note">
+          Status trail: <strong>Open → Verified → Resolved</strong>.
+          Coordinator confirms reports before they are counted as resolved. Photos are not weight measurements.
+        </p>
+      </div>
+    </div>
+  </main>
+
+  <footer class="footer">
+    <div class="footer-inner">
+      <div>
+        <h4>♻️ EcoSort AI</h4>
+        <p>
+          Smart waste segregation and disposal guidance system using YOLOv8,
+          aligned with SWM Rules 2026 and UN SDG 11 &amp; 12.
+        </p>
+      </div>
+      <div>
+        <h4>Quick Links</h4>
+        <div class="footer-links">
+          <a href="/">Scan</a>
+          <a href="/dashboard">Dashboard</a>
+          <a href="/report">Report Issue</a>
+          <a href="/coordinator">Coordinator</a>
+          <a href="/history">History</a>
+          <a href="/guide">Disposal Guide</a>
+        </div>
+      </div>
+      <div>
+        <h4>MCW 2027 · PS 13</h4>
+        <p>
+          Community-Driven Waste Management · Theme 5: Mumbai Matters<br>
+          Avishkar 2026 prototype upgraded for four-stream guidance,
+          community reporting and verified tracking.
+        </p>
+      </div>
+    </div>
+    <div class="footer-bottom">
+      <span>© 2026–2027 EcoSort AI · Thakur College of Engineering and Technology</span>
+      <span>Recognise → Guide → Report → Verify → Improve</span>
+    </div>
+  </footer>
+</body>
+</html>

@@ -1,0 +1,213 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Confirm Item — EcoSort AI</title>
+  <style>
+    :root { --green: #059669; --green-dark: #047857; }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: "Segoe UI", Calibri, Arial, sans-serif;
+      color: #1f2937;
+      background: linear-gradient(180deg, #ecfdf5 0%, #f0fdfa 35%, #ffffff 100%);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+    }
+    main { flex: 1; }
+    .navbar {
+      background: #fff; border-bottom: 1px solid #e5e7eb;
+      padding: 14px 40px; display: flex; justify-content: space-between; align-items: center;
+      position: sticky; top: 0; z-index: 50;
+    }
+    .brand { font-size: 20px; font-weight: 700; color: var(--green-dark); text-decoration: none; }
+    .nav-links { display: flex; gap: 24px; align-items: center; }
+    .nav-links a {
+      color: #374151; text-decoration: none; font-size: 15px; font-weight: 500;
+      padding-bottom: 2px; border-bottom: 2px solid transparent;
+    }
+    .nav-links a:hover { color: var(--green); }
+    .nav-links a.active { color: var(--green); border-bottom-color: var(--green); font-weight: 600; }
+    .theme-btn {
+      width: 36px; height: 36px; border-radius: 50%;
+      border: 1px solid #e5e7eb; background: #fff; cursor: pointer; font-size: 16px;
+    }
+    .wrap { max-width: 720px; margin: 34px auto; padding: 0 18px; width: 100%; }
+    .card {
+      background: #fff; border: 1px solid #d1fae5; border-radius: 18px;
+      padding: 26px; box-shadow: 0 8px 24px rgba(5,150,105,0.07);
+    }
+    h2 { margin: 0 0 10px; color: var(--green-dark); font-size: 26px; }
+    .warn {
+      background: #fffbeb; border: 1px solid #fde68a; color: #92400e;
+      padding: 12px 14px; border-radius: 10px; font-size: 14px; margin-bottom: 18px;
+    }
+    .stream-options {
+      display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin: 16px 0 20px;
+    }
+    .stream-option input { display: none; }
+    .stream-option label {
+      display: block; padding: 14px; border-radius: 12px;
+      border: 2px solid #e5e7eb; cursor: pointer; background: #fff; transition: 0.15s;
+    }
+    .stream-option input:checked + label {
+      border-color: var(--green); background: #f0fdf4;
+    }
+    .stream-option strong { display: block; font-size: 15px; margin-bottom: 3px; }
+    .stream-option span { font-size: 12.5px; color: #6b7280; line-height: 1.4; display: block; }
+    .btn {
+      background: var(--green); color: #fff; border: none;
+      padding: 12px 20px; border-radius: 10px; font-size: 15px; font-weight: 600;
+      cursor: pointer; text-decoration: none; display: inline-block;
+    }
+    .btn:hover { background: var(--green-dark); }
+    .guidance-box {
+      border-left: 6px solid var(--green); background: #f9fafb;
+      padding: 18px; border-radius: 12px; margin: 16px 0;
+    }
+    .links a { color: var(--green-dark); margin-right: 16px; font-weight: 600; text-decoration: none; }
+    .links a:hover { text-decoration: underline; }
+
+    .footer {
+      margin-top: 30px;
+      background: linear-gradient(135deg, #064e3b 0%, #047857 100%);
+      color: #ecfdf5;
+      padding: 32px 40px 16px;
+    }
+    .footer-inner {
+      max-width: 1100px;
+      margin: 0 auto;
+      display: grid;
+      grid-template-columns: 1.4fr 1fr 1.3fr;
+      gap: 26px;
+    }
+    .footer h4 { margin: 0 0 9px; font-size: 15px; color: #fff; }
+    .footer p { margin: 0; font-size: 13.5px; color: #d1fae5; line-height: 1.6; }
+    .footer-links { display: flex; flex-direction: column; gap: 5px; }
+    .footer a { font-size: 13.5px; color: #d1fae5; text-decoration: none; }
+    .footer a:hover { color: #fff; text-decoration: underline; }
+    .footer-bottom {
+      max-width: 1100px;
+      margin: 20px auto 0;
+      padding-top: 13px;
+      border-top: 1px solid rgba(255,255,255,0.18);
+      display: flex;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 8px;
+      font-size: 12.5px;
+      color: #a7f3d0;
+    }
+    @media (max-width: 900px) {
+      .stream-options, .footer-inner { grid-template-columns: 1fr; }
+      .navbar { padding: 14px 18px; }
+      .footer { padding: 24px 18px 14px; }
+    }
+  </style>
+</head>
+<body>
+  <header class="navbar">
+    <a class="brand" href="/">♻️ EcoSort AI</a>
+    <nav class="nav-links">
+      <a href="/" class="active">Scan</a>
+      <a href="/dashboard">Dashboard</a>
+      <a href="/report">Report</a>
+      <a href="/coordinator">Coordinator</a>
+      <a href="/history">History</a>
+      <a href="/guide">Guide</a>
+      <button class="theme-btn" title="Theme">🌙</button>
+    </nav>
+  </header>
+
+  <main>
+    <div class="wrap">
+      <div class="card">
+        <h2>Human Confirmation (Optional)</h2>
+
+        {% if not confirmed %}
+        <div class="warn">
+          AI confidence was low or the item is unfamiliar. Please confirm which SWM Rules 2026 stream it belongs to.
+        </div>
+
+        <p><strong>Detected item:</strong> {{ class_name }}
+          {% if confidence %} (confidence {{ confidence }}){% endif %}
+        </p>
+
+        <form method="POST" action="/confirm">
+          <input type="hidden" name="class_name" value="{{ class_name }}">
+          <div class="stream-options">
+            {% for key, s in streams.items() %}
+            <div class="stream-option">
+              <input type="radio" name="stream" id="st-{{ key }}" value="{{ key }}" required>
+              <label for="st-{{ key }}">
+                <strong style="color: {{ s.color }};">{{ s.icon }} {{ s.label }}</strong>
+                <span>{{ s.bin }} · {{ s.guidance }}</span>
+              </label>
+            </div>
+            {% endfor %}
+          </div>
+          <button type="submit" class="btn">Confirm &amp; Show Guidance</button>
+          <a href="/" class="btn" style="background:#fff;color:#047857;border:1px solid #059669;margin-left:8px;">
+            Back to Scan
+          </a>
+        </form>
+
+        {% else %}
+        <p><strong>Confirmed item:</strong> {{ class_name }}</p>
+        {% if stream %}
+        <div class="guidance-box" style="border-left-color: {{ stream.color }};">
+          <h3 style="margin-top:0; color: {{ stream.color }};">{{ stream.icon }} {{ stream.label }} — {{ stream.bin }}</h3>
+          <p style="margin-bottom:0;">{{ stream.guidance }}</p>
+        </div>
+        {% endif %}
+        <p style="font-size:13px;color:#6b7280;">
+          Human confirmation improves local validation and routes uncertain items responsibly.
+        </p>
+        <div class="links">
+          <a href="/">← Back to Scan</a>
+          <a href="/report">Report Issue</a>
+          <a href="/coordinator">Coordinator</a>
+        </div>
+        {% endif %}
+      </div>
+    </div>
+  </main>
+
+  <footer class="footer">
+    <div class="footer-inner">
+      <div>
+        <h4>♻️ EcoSort AI</h4>
+        <p>
+          Smart waste segregation and disposal guidance system using YOLOv8,
+          aligned with SWM Rules 2026 and UN SDG 11 &amp; 12.
+        </p>
+      </div>
+      <div>
+        <h4>Quick Links</h4>
+        <div class="footer-links">
+          <a href="/">Scan</a>
+          <a href="/dashboard">Dashboard</a>
+          <a href="/report">Report Issue</a>
+          <a href="/coordinator">Coordinator</a>
+          <a href="/history">History</a>
+          <a href="/guide">Disposal Guide</a>
+        </div>
+      </div>
+      <div>
+        <h4>MCW 2027 · PS 13</h4>
+        <p>
+          Community-Driven Waste Management · Theme 5: Mumbai Matters<br>
+          Avishkar 2026 prototype upgraded for four-stream guidance,
+          community reporting and verified tracking.
+        </p>
+      </div>
+    </div>
+    <div class="footer-bottom">
+      <span>© 2026–2027 EcoSort AI · Thakur College of Engineering and Technology</span>
+      <span>Recognise → Guide → Report → Verify → Improve</span>
+    </div>
+  </footer>
+</body>
+</html>

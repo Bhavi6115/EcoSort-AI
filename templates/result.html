@@ -1,120 +1,388 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8" />
-  <title>EcoSort AI — Result</title>
-  <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
-   <script>
-    (function () {
-      const saved = localStorage.getItem('ecosort-theme');
-      if (saved === 'dark') document.documentElement.setAttribute('data-theme', 'dark');
-    })();
-  </script>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Scan Result — EcoSort AI</title>
+  <style>
+    :root {
+      --green: #059669;
+      --green-dark: #047857;
+      --text: #1f2937;
+      --muted: #6b7280;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: "Segoe UI", Calibri, Arial, sans-serif;
+      color: var(--text);
+      background: linear-gradient(180deg, #ecfdf5 0%, #f0fdfa 35%, #ffffff 100%);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+    }
+    main { flex: 1; max-width: 1120px; margin: 0 auto; padding: 28px 22px 20px; width: 100%; }
+
+    .navbar {
+      background: #ffffff;
+      border-bottom: 1px solid #e5e7eb;
+      padding: 14px 40px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      position: sticky;
+      top: 0;
+      z-index: 50;
+    }
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 20px;
+      font-weight: 700;
+      color: var(--green-dark);
+      text-decoration: none;
+    }
+    .nav-links { display: flex; align-items: center; gap: 24px; }
+    .nav-links a {
+      text-decoration: none;
+      color: #374151;
+      font-size: 15px;
+      font-weight: 500;
+      padding-bottom: 2px;
+      border-bottom: 2px solid transparent;
+    }
+    .nav-links a:hover { color: var(--green); }
+    .nav-links a.active {
+      color: var(--green);
+      border-bottom-color: var(--green);
+      font-weight: 600;
+    }
+    .theme-btn {
+      width: 36px; height: 36px;
+      border-radius: 50%;
+      border: 1px solid #e5e7eb;
+      background: #fff;
+      cursor: pointer;
+      font-size: 16px;
+    }
+
+    .page-title { margin: 4px 0 6px; font-size: 34px; font-weight: 800; color: #0f172a; }
+    .page-sub { margin: 0 0 22px; font-size: 16px; color: var(--green-dark); }
+
+    .grid-2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 18px;
+      margin-bottom: 20px;
+    }
+    .card {
+      background: #fff;
+      border: 1px solid #e5e7eb;
+      border-radius: 16px;
+      padding: 18px;
+      box-shadow: 0 6px 18px rgba(5, 150, 105, 0.06);
+    }
+    .card h3 { margin: 0 0 10px; font-size: 16px; color: var(--green-dark); }
+    .img-box img {
+      width: 100%;
+      border-radius: 12px;
+      border: 1px solid #e5e7eb;
+      display: block;
+      object-fit: contain;
+      max-height: 360px;
+      background: #f9fafb;
+    }
+
+    .summary-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 12px;
+      margin-bottom: 20px;
+    }
+    .mat-card {
+      background: #fff;
+      border: 1px solid #d1fae5;
+      border-left: 5px solid var(--green);
+      border-radius: 14px;
+      padding: 14px 16px;
+      box-shadow: 0 4px 14px rgba(5, 150, 105, 0.05);
+    }
+    .mat-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 4px;
+    }
+    .mat-card h4 {
+      margin: 0;
+      font-size: 16px;
+      color: var(--green-dark);
+      text-transform: capitalize;
+    }
+    .count-pill {
+      background: #d1fae5;
+      color: #065f46;
+      padding: 2px 10px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 700;
+    }
+    .mat-card p { margin: 4px 0 0; font-size: 13.5px; color: #4b5563; line-height: 1.45; }
+
+    .eco-banner {
+      background: #fff;
+      border: 1px solid #d1fae5;
+      border-radius: 16px;
+      padding: 18px 20px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 14px;
+      margin-bottom: 20px;
+      box-shadow: 0 6px 18px rgba(5, 150, 105, 0.06);
+    }
+    .eco-score {
+      font-size: 38px;
+      font-weight: 800;
+      color: #10b981;
+      line-height: 1;
+    }
+    .grade-pill {
+      display: inline-block;
+      padding: 4px 12px;
+      border-radius: 999px;
+      background: #fef3c7;
+      color: #b45309;
+      font-weight: 700;
+      font-size: 13px;
+      margin-left: 8px;
+    }
+
+    .uncertain-box {
+      background: #fffbeb;
+      border: 1px solid #fde68a;
+      color: #92400e;
+      padding: 13px 16px;
+      border-radius: 12px;
+      margin-bottom: 18px;
+      font-size: 13.5px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+    .uncertain-box a {
+      background: #d97706;
+      color: #fff;
+      padding: 7px 14px;
+      border-radius: 8px;
+      text-decoration: none;
+      font-weight: 600;
+      font-size: 13px;
+    }
+
+    .btn-row { display: flex; gap: 10px; flex-wrap: wrap; }
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      padding: 10px 18px;
+      border-radius: 10px;
+      font-size: 14px;
+      font-weight: 600;
+      text-decoration: none;
+      cursor: pointer;
+      border: none;
+    }
+    .btn-green { background: var(--green); color: #fff; }
+    .btn-green:hover { background: var(--green-dark); }
+    .btn-outline { background: #fff; color: var(--green-dark); border: 1px solid var(--green); }
+    .btn-outline:hover { background: #f0fdf4; }
+
+    .stream-strip {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 12px;
+      margin-bottom: 22px;
+    }
+    .stream-mini {
+      background: #fff;
+      border: 1px solid #e5e7eb;
+      border-top: 4px solid #999;
+      border-radius: 12px;
+      padding: 12px;
+    }
+    .stream-mini h5 { margin: 0 0 3px; font-size: 14px; }
+    .stream-mini .bin { font-size: 11.5px; font-weight: 700; color: #4b5563; margin-bottom: 4px; }
+    .stream-mini p { margin: 0; font-size: 12px; color: #6b7280; line-height: 1.35; }
+
+    .footer {
+      margin-top: 30px;
+      background: linear-gradient(135deg, #064e3b 0%, #047857 100%);
+      color: #ecfdf5;
+      padding: 32px 40px 16px;
+    }
+    .footer-inner {
+      max-width: 1100px;
+      margin: 0 auto;
+      display: grid;
+      grid-template-columns: 1.4fr 1fr 1.3fr;
+      gap: 26px;
+    }
+    .footer h4 { margin: 0 0 9px; font-size: 15px; color: #fff; }
+    .footer p { margin: 0; font-size: 13.5px; color: #d1fae5; line-height: 1.6; }
+    .footer-links { display: flex; flex-direction: column; gap: 5px; }
+    .footer a { font-size: 13.5px; color: #d1fae5; text-decoration: none; }
+    .footer a:hover { color: #fff; text-decoration: underline; }
+    .footer-bottom {
+      max-width: 1100px;
+      margin: 20px auto 0;
+      padding-top: 13px;
+      border-top: 1px solid rgba(255,255,255,0.18);
+      display: flex;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 8px;
+      font-size: 12.5px;
+      color: #a7f3d0;
+    }
+
+    @media (max-width: 900px) {
+      .grid-2, .summary-grid, .stream-strip, .footer-inner { grid-template-columns: 1fr; }
+      .navbar { padding: 14px 18px; }
+      .footer { padding: 24px 18px 14px; }
+    }
+  </style>
 </head>
 <body>
-  <nav class="navbar">
-  <div class="nav-brand"><span>♻️ EcoSort AI</span></div>
-  <div class="nav-right">
-    <div class="nav-links">
-      <a href="/">Scan</a>
+
+  <header class="navbar">
+    <a class="brand" href="/">♻️ EcoSort AI</a>
+    <nav class="nav-links">
+      <a href="/" class="active">Scan</a>
       <a href="/dashboard">Dashboard</a>
+      <a href="/report">Report</a>
+      <a href="/coordinator">Coordinator</a>
       <a href="/history">History</a>
       <a href="/guide">Guide</a>
+      <button class="theme-btn" title="Theme">🌙</button>
+    </nav>
+  </header>
+
+  <main>
+    <h1 class="page-title">Scan Result</h1>
+    <p class="page-sub">Detected {{ num_items }} item(s) — review annotated image and disposal guidance below</p>
+
+    <!-- Optional human confirmation prompt (never blocks result) -->
+    {% if uncertain_items %}
+    <div class="uncertain-box">
+      <span>
+        <strong>Human confirmation suggested:</strong>
+        {{ uncertain_items|length }} item(s) had low confidence or unfamiliar class.
+      </span>
+      <a href="/confirm?class_name={{ uncertain_items[0].class_name }}&confidence={{ uncertain_items[0].confidence }}">
+        Confirm item →
+      </a>
     </div>
-    
-  </div>
-</nav>
-  <div class="container">
-    <header>
-      <h1>Detection Results</h1>
-      <p class="tagline">{{ num_items }} item(s) detected · Scan ID: {{ scan_id[:8] }}</p>
-    </header>
+    {% endif %}
 
-    <div class="ecoscore-banner" data-score="{{ eco.score }}">
-      <div class="score-circle">
-        <span class="score-num">{{ eco.score }}</span>
-        <span class="score-label">EcoScore</span>
+    <!-- Images: original + annotated -->
+    <section class="grid-2">
+      <div class="card img-box">
+        <h3>Uploaded Image</h3>
+        <img src="{{ image_url }}" alt="Uploaded waste image">
       </div>
-      <div class="score-info">
-        <h2>Grade {{ eco.grade }}</h2>
-        <p>{{ eco.message }}</p>
-        <p class="score-meta">
-          Recyclable: <strong>{{ eco.recyclable_count }}</strong> ·
-          Non-recyclable: <strong>{{ eco.non_recyclable_count }}</strong>
-        </p>
-      </div>
-    </div>
-
-    <section class="result-grid">
-      <div class="image-panel">
-        <h3>Annotated Image</h3>
-        <img src="{{ annotated_url }}" alt="annotated" class="result-img" />
-        <details>
-          <summary>View original</summary>
-          <img src="{{ image_url }}" alt="original" class="result-img" />
-        </details>
-      </div>
-
-      <div class="summary-panel">
-        <h3>Disposal Guidance</h3>
-        {% if summary %}
-          {% for label, data in summary.items() %}
-            <div class="material-card" data-material="{{ label }}">
-              <div class="mc-header">
-                <h4>{{ label }}</h4>
-                <span class="badge">×{{ data.count }}</span>
-              </div>
-              <p><strong>Bin:</strong> {{ data.bin }}</p>
-              <p><strong>Do:</strong> {{ data.instruction }}</p>
-              <p class="tip">💡 {{ data.tip }}</p>
-              <p class="diy">🎨 <strong>DIY Idea:</strong> {{ data.diy_idea }}</p>
-              <small>Avg confidence: {{ (data.avg_confidence * 100) | round(1) }}%</small>
-            </div>
-          {% endfor %}
-        {% else %}
-          <p class="empty">No items detected. Try a clearer photo.</p>
-        {% endif %}
+      <div class="card img-box">
+        <h3>YOLOv8 Annotated Detection</h3>
+        <img src="{{ annotated_url }}" alt="Annotated detection result">
       </div>
     </section>
 
-    <div class="actions">
-      <a href="/" class="btn-secondary">Scan Another</a>
-      <a href="/dashboard" class="btn-primary">View Dashboard</a>
-    </div>
-  </div>
-   <!-- ===================== FOOTER ===================== -->
-  <footer class="site-footer">
-    <div class="footer-content">
-      <div class="footer-col">
-        <div class="footer-brand">♻️ EcoSort AI</div>
-        <p class="footer-desc">Smart waste segregation &amp; disposal guidance, powered by YOLOv8.</p>
+    <!-- EcoScore + actions -->
+    <section class="eco-banner">
+      <div>
+        <div style="font-size:13px;color:#6b7280;font-weight:600;text-transform:uppercase;letter-spacing:.6px;">
+          EcoScore
+        </div>
+        <div>
+          <span class="eco-score">{{ eco.score }}</span>
+          <span class="grade-pill">Grade {{ eco.grade }}</span>
+        </div>
       </div>
-      <div class="footer-col">
-        <h5>Quick Links</h5>
-        <ul>
-          <li><a href="/">Scan Waste</a></li>
-          <li><a href="/dashboard">Dashboard</a></li>
-          <li><a href="/history">History</a></li>
-          <li><a href="/guide">Guide</a></li> 
-        </ul>
+      <div class="btn-row">
+        <a href="/" class="btn btn-green">Scan Another</a>
+        <a href="/report" class="btn btn-outline">Report Issue</a>
+        <a href="/history" class="btn btn-outline">View History</a>
       </div>
-      <div class="footer-col">
-        <h5>Tech Stack</h5>
-        <ul>
-          <li>YOLOv8 &middot; TACO Dataset</li>
-          <li>Flask &middot; Python</li>
-          <li>Chart.js &middot; Tailwind CSS</li>
-        </ul>
+    </section>
+
+    <!-- Material Summary -->
+    <section class="summary-grid">
+      {% for label, data in summary.items() %}
+      <div class="mat-card">
+        <div class="mat-top">
+          <h4>{{ label }}</h4>
+          <span class="count-pill">{{ data.count }} detected</span>
+        </div>
+        {% if data.disposal_tip or data.tip or data.guidance %}
+          <p>{{ data.disposal_tip or data.tip or data.guidance }}</p>
+        {% endif %}
+        {% if data.bin %}
+          <p><strong>Bin:</strong> {{ data.bin }}</p>
+        {% endif %}
+      </div>
+      {% endfor %}
+    </section>
+
+    <!-- SWM 4 Streams Quick Reference -->
+    <h3 style="color:#047857;margin:24px 0 10px;">SWM Rules 2026 — Four Streams</h3>
+    <section class="stream-strip">
+      {% for key, s in four_streams.items() %}
+      <div class="stream-mini" style="border-top-color:{{ s.color }}; background:{{ s.bg }};">
+        <h5 style="color:{{ s.color }};">{{ s.icon }} {{ s.label }}</h5>
+        <div class="bin">{{ s.bin }}</div>
+        <p>{{ s.guidance }}</p>
+      </div>
+      {% endfor %}
+    </section>
+  </main>
+
+  <footer class="footer">
+    <div class="footer-inner">
+      <div>
+        <h4>♻️ EcoSort AI</h4>
+        <p>
+          Smart waste segregation and disposal guidance system using YOLOv8,
+          aligned with SWM Rules 2026 and UN SDG 11 &amp; 12.
+        </p>
+      </div>
+      <div>
+        <h4>Quick Links</h4>
+        <div class="footer-links">
+          <a href="/">Scan</a>
+          <a href="/dashboard">Dashboard</a>
+          <a href="/report">Report Issue</a>
+          <a href="/coordinator">Coordinator</a>
+          <a href="/history">History</a>
+          <a href="/guide">Disposal Guide</a>
+        </div>
+      </div>
+      <div>
+        <h4>MCW 2027 · PS 13</h4>
+        <p>
+          Community-Driven Waste Management · Theme 5: Mumbai Matters<br>
+          Avishkar 2026 prototype upgraded for four-stream guidance,
+          community reporting and verified tracking.
+        </p>
       </div>
     </div>
     <div class="footer-bottom">
-      <!-- CHANGED THIS LINE BELOW -->
-      <p>Developed for Avishkar Research Convention &middot; Aligned with UN SDG 11 </p>
-      <p class="footer-copy">&copy; 2026 EcoSort AI</p>
+      <span>© 2026–2027 EcoSort AI · Thakur College of Engineering and Technology</span>
+      <span>Recognise → Guide → Report → Verify → Improve</span>
     </div>
-</footer>
+  </footer>
 
-<script src="{{ url_for('static', filename='js/theme.js') }}"></script>
-  <script src="{{ url_for('static', filename='js/result.js') }}"></script>
 </body>
 </html>

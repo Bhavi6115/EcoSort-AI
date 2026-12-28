@@ -1,0 +1,42 @@
+[
+  {
+    "id": "e813a771",
+    "issue_type": "missed_collection",
+    "category": "dry",
+    "location": "",
+    "note": "",
+    "photo": "",
+    "status": "Resolved",
+    "timestamp": "2026-12-28T20:53:14"
+  },
+  {
+    "id": "af45bbe4",
+    "issue_type": "waste_accumulation",
+    "category": "dry",
+    "location": "",
+    "note": "",
+    "photo": "",
+    "status": "Open",
+    "timestamp": "2026-12-28T22:22:04"
+  },
+  {
+    "id": "d2462549",
+    "issue_type": "mixed_waste",
+    "category": "wet",
+    "location": "",
+    "note": "",
+    "photo": "",
+    "status": "Open",
+    "timestamp": "2026-12-28T22:22:42"
+  },
+  {
+    "id": "9f281ba6",
+    "issue_type": "waste_accumulation",
+    "category": "sanitary",
+    "location": "",
+    "note": "",
+    "photo": "static/uploads/ab907b801aa44cfdb93eba261357f340_garbage 5.jpg",
+    "status": "Resolved",
+    "timestamp": "2026-12-28T22:26:35"
+  }
+]

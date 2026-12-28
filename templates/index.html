@@ -1,314 +1,717 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>EcoSort AI — Smart Waste Segregation</title>
-  <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
-   <script>
-    (function () {
-      const saved = localStorage.getItem('ecosort-theme');
-      if (saved === 'dark') document.documentElement.setAttribute('data-theme', 'dark');
-    })();
-  </script>
+  <style>
+    :root {
+      --green: #059669;
+      --green-dark: #047857;
+      --green-deep: #064e3b;
+      --mint-bg: #ecfdf5;
+      --card-border: #d1fae5;
+      --text: #1f2937;
+      --muted: #6b7280;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: "Segoe UI", Calibri, Arial, sans-serif;
+      color: var(--text);
+      background: linear-gradient(180deg, #ecfdf5 0%, #f0fdfa 35%, #ffffff 100%);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+    }
+    main { flex: 1; }
+
+    /* Navbar */
+    .navbar {
+      background: #ffffff;
+      border-bottom: 1px solid #e5e7eb;
+      padding: 14px 40px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      position: sticky;
+      top: 0;
+      z-index: 50;
+    }
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 20px;
+      font-weight: 700;
+      color: var(--green-dark);
+      text-decoration: none;
+    }
+    .nav-links {
+      display: flex;
+      align-items: center;
+      gap: 24px;
+    }
+    .nav-links a {
+      text-decoration: none;
+      color: #374151;
+      font-size: 15px;
+      font-weight: 500;
+      padding-bottom: 2px;
+      border-bottom: 2px solid transparent;
+      transition: 0.15s;
+    }
+    .nav-links a:hover { color: var(--green); }
+    .nav-links a.active {
+      color: var(--green);
+      border-bottom-color: var(--green);
+      font-weight: 600;
+    }
+    .theme-btn {
+      width: 36px; height: 36px;
+      border-radius: 50%;
+      border: 1px solid #e5e7eb;
+      background: #fff;
+      cursor: pointer;
+      font-size: 16px;
+    }
+
+    .hero {
+      text-align: center;
+      padding: 42px 16px 18px;
+    }
+    .hero h1 {
+      margin: 0;
+      font-size: 42px;
+      font-weight: 800;
+      color: var(--green-dark);
+      letter-spacing: -0.5px;
+    }
+    .hero p {
+      margin: 10px 0 18px;
+      color: #374151;
+      font-size: 17px;
+    }
+    .sdg-pill {
+      display: inline-block;
+      background: #d1fae5;
+      color: #065f46;
+      border: 1px solid #a7f3d0;
+      padding: 6px 16px;
+      border-radius: 999px;
+      font-size: 13px;
+      font-weight: 600;
+    }
+
+    /* Feature cards */
+    .features {
+      max-width: 1050px;
+      margin: 26px auto 18px;
+      padding: 0 20px;
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 18px;
+    }
+    .feature-card {
+      background: #fff;
+      border: 1px solid #e5e7eb;
+      border-radius: 14px;
+      padding: 22px 18px;
+      text-align: center;
+      box-shadow: 0 4px 14px rgba(5, 150, 105, 0.05);
+      transition: transform 0.15s, box-shadow 0.15s;
+    }
+    .feature-card:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 8px 22px rgba(5, 150, 105, 0.10);
+    }
+    .feature-card .icon { font-size: 28px; margin-bottom: 8px; }
+    .feature-card h3 {
+      margin: 0 0 6px;
+      font-size: 16px;
+      color: var(--green-dark);
+    }
+    .feature-card p {
+      margin: 0;
+      font-size: 14px;
+      color: var(--muted);
+    }
+
+    .camera-wrap { text-align: center; margin: 10px 0 18px; }
+    .camera-btn {
+      background: #fff;
+      border: 1px solid #e5e7eb;
+      border-radius: 10px;
+      padding: 10px 20px;
+      font-size: 14px;
+      font-weight: 600;
+      color: #1f2937;
+      cursor: pointer;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.04);
+    }
+    .camera-btn:hover { border-color: var(--green); color: var(--green-dark); }
+
+    .dropzone {
+      max-width: 1050px;
+      margin: 0 auto 40px;
+      background: #fff;
+      border: 2px dashed #cbd5e1;
+      border-radius: 16px;
+      padding: 52px 20px;
+      text-align: center;
+      cursor: pointer;
+      display: block;
+      transition: border-color 0.15s, background 0.15s;
+    }
+    .dropzone:hover { border-color: var(--green); background: #f9fffb; }
+    .dropzone .cam { font-size: 36px; margin-bottom: 10px; }
+    .dropzone h3 { margin: 0 0 6px; font-size: 20px; }
+    .dropzone p { margin: 0; color: var(--muted); font-size: 15px; }
+
+    /* MCW Sections */
+    .section {
+      max-width: 1050px;
+      margin: 0 auto 34px;
+      padding: 0 20px;
+    }
+    .section-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-end;
+      margin-bottom: 16px;
+      flex-wrap: wrap;
+      gap: 12px;
+    }
+    .section-head h2 {
+      margin: 0;
+      font-size: 24px;
+      color: var(--green-dark);
+      letter-spacing: -0.2px;
+    }
+    .section-sub {
+      font-size: 14px;
+      color: var(--muted);
+      margin-top: 3px;
+    }
+
+    .stream-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 16px;
+    }
+    .stream-card {
+      background: #fff;
+      border-radius: 16px;
+      padding: 18px;
+      border: 1px solid #e5e7eb;
+      border-top: 5px solid #999;
+      box-shadow: 0 6px 18px rgba(5, 150, 105, 0.06);
+      transition: transform 0.15s, box-shadow 0.15s;
+    }
+    .stream-card:hover {
+      transform: translateY(-3px);
+      box-shadow: 0 10px 24px rgba(5, 150, 105, 0.12);
+    }
+    .stream-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 6px;
+    }
+    .stream-icon { font-size: 22px; }
+    .stream-card h4 {
+      margin: 0 0 4px;
+      font-size: 16px;
+      font-weight: 700;
+    }
+    .stream-card .bin {
+      display: inline-block;
+      font-size: 12px;
+      font-weight: 700;
+      padding: 3px 10px;
+      border-radius: 999px;
+      margin-bottom: 10px;
+    }
+    .stream-card p {
+      margin: 0;
+      font-size: 13px;
+      color: #4b5563;
+      line-height: 1.45;
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 10px 18px;
+      border-radius: 10px;
+      font-size: 14px;
+      font-weight: 600;
+      text-decoration: none;
+      cursor: pointer;
+      border: none;
+      transition: 0.15s;
+    }
+    .btn-green {
+      background: var(--green);
+      color: #fff;
+      box-shadow: 0 4px 12px rgba(5, 150, 105, 0.25);
+    }
+    .btn-green:hover { background: var(--green-dark); }
+    .btn-outline {
+      background: #fff;
+      color: var(--green-dark);
+      border: 1px solid var(--green);
+    }
+    .btn-outline:hover { background: #f0fdf4; }
+    .btn-row { display: flex; gap: 10px; flex-wrap: wrap; }
+
+    .reports-panel {
+      background: #fff;
+      border: 1px solid #d1fae5;
+      border-radius: 18px;
+      padding: 22px;
+      box-shadow: 0 8px 24px rgba(5, 150, 105, 0.07);
+      display: grid;
+      grid-template-columns: 1.15fr 1fr;
+      gap: 24px;
+    }
+    .report-stats {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 12px;
+      margin-bottom: 14px;
+    }
+    .stat-box {
+      background: #f0fdf4;
+      border-radius: 12px;
+      padding: 14px 10px;
+      text-align: center;
+      border: 1px solid #d1fae5;
+    }
+    .stat-box .num {
+      font-size: 28px;
+      font-weight: 800;
+      color: var(--green-dark);
+      line-height: 1.1;
+    }
+    .stat-box .lbl {
+      font-size: 12px;
+      color: #4b5563;
+      margin-top: 4px;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.4px;
+    }
+    .trail-text {
+      font-size: 13.5px;
+      color: #4b5563;
+      background: #f9fafb;
+      border-left: 4px solid var(--green);
+      padding: 10px 12px;
+      border-radius: 8px;
+    }
+
+    .recent-title {
+      font-size: 14px;
+      font-weight: 700;
+      color: #111827;
+      margin-bottom: 8px;
+      display: block;
+    }
+    .recent-list { list-style: none; padding: 0; margin: 0; font-size: 13.5px; }
+    .recent-list li {
+      padding: 11px 0;
+      border-bottom: 1px solid #f1f5f9;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+    }
+    .recent-list li:last-child { border-bottom: none; }
+    .recent-meta { color: #6b7280; font-size: 12.5px; }
+    .status-pill {
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-size: 11.5px;
+      font-weight: 700;
+      white-space: nowrap;
+    }
+    .st-open { background: #ffedd5; color: #c2410c; }
+    .st-verified { background: #dbeafe; color: #1d4ed8; }
+    .st-resolved { background: #dcfce7; color: #15803d; }
+
+    /* Camera modal */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(0,0,0,0.55);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      z-index: 999;
+      padding: 16px;
+    }
+    .modal-backdrop.open { display: flex; }
+    .modal {
+      background: #fff;
+      border-radius: 16px;
+      padding: 18px;
+      width: 100%;
+      max-width: 520px;
+      box-shadow: 0 10px 30px rgba(0,0,0,0.25);
+      text-align: center;
+    }
+    .modal h3 { margin: 0 0 10px; color: var(--green-dark); }
+    .modal video {
+      width: 100%;
+      max-height: 340px;
+      border-radius: 12px;
+      background: #000;
+      object-fit: cover;
+    }
+    .modal-actions {
+      margin-top: 14px;
+      display: flex;
+      gap: 10px;
+      justify-content: center;
+    }
+    .modal-actions button {
+      padding: 10px 16px;
+      border-radius: 9px;
+      font-size: 14px;
+      font-weight: 600;
+      cursor: pointer;
+      border: 1px solid #d1d5db;
+      background: #fff;
+    }
+    .modal-actions .capture {
+      background: var(--green);
+      color: #fff;
+      border-color: var(--green);
+    }
+
+    /* Green Footer */
+    .footer {
+      margin-top: 30px;
+      background: linear-gradient(135deg, #064e3b 0%, #047857 100%);
+      color: #ecfdf5;
+      padding: 34px 40px 18px;
+    }
+    .footer-inner {
+      max-width: 1050px;
+      margin: 0 auto;
+      display: grid;
+      grid-template-columns: 1.4fr 1fr 1.3fr;
+      gap: 28px;
+    }
+    .footer h4 {
+      margin: 0 0 10px;
+      font-size: 15px;
+      color: #ffffff;
+      letter-spacing: 0.2px;
+    }
+    .footer p {
+      margin: 0;
+      font-size: 13.5px;
+      color: #d1fae5;
+      line-height: 1.6;
+    }
+    .footer-links {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+    .footer a {
+      font-size: 13.5px;
+      color: #d1fae5;
+      text-decoration: none;
+    }
+    .footer a:hover { color: #ffffff; text-decoration: underline; }
+    .footer-bottom {
+      max-width: 1050px;
+      margin: 22px auto 0;
+      padding-top: 14px;
+      border-top: 1px solid rgba(255,255,255,0.18);
+      display: flex;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 8px;
+      font-size: 12.5px;
+      color: #a7f3d0;
+    }
+
+    @media (max-width: 900px) {
+      .features, .stream-grid { grid-template-columns: 1fr 1fr; }
+      .reports-panel, .footer-inner { grid-template-columns: 1fr; }
+      .navbar { padding: 14px 18px; }
+      .footer { padding: 26px 18px 16px; }
+    }
+    @media (max-width: 560px) {
+      .features, .stream-grid { grid-template-columns: 1fr; }
+    }
+  </style>
 </head>
 <body>
-  <nav class="navbar">
-  <div class="nav-brand"><span>♻️ EcoSort AI</span></div>
-  <div class="nav-right">
-    <div class="nav-links">
-      <a href="/">Scan</a>
+
+  <header class="navbar">
+    <a class="brand" href="/">♻️ EcoSort AI</a>
+    <nav class="nav-links">
+      <a href="/" class="active">Scan</a>
       <a href="/dashboard">Dashboard</a>
+      <a href="/report">Report</a>
+      <a href="/coordinator">Coordinator</a>
       <a href="/history">History</a>
       <a href="/guide">Guide</a>
-    </div>
-   <button class="theme-toggle" id="themeToggle" aria-label="Toggle dark mode">
-  <span class="theme-icon-light">🌙</span>
-  <span class="theme-icon-dark">☀️</span>
-</button>
-  </div>
-</nav>
+      <button class="theme-btn" title="Theme">🌙</button>
+    </nav>
+  </header>
 
-  <div class="container">
-    <header class="hero">
+  <main>
+    <section class="hero">
       <h1>Smart Waste Segregation</h1>
-      <p class="tagline">Upload a photo — detect, classify, and get disposal guidance instantly.</p>
-      <p class="sdg">Aligned with UN SDG 11 </p>
-    </header>
+      <p>Upload a photo — detect, classify, and get disposal guidance instantly.</p>
+      <span class="sdg-pill">Aligned with UN SDG 11</span>
+    </section>
 
-    <div class="info-cards">
-      <div class="info-card">
-        <span class="info-icon">📸</span>
-        <h4>Upload</h4>
+    <section class="features">
+      <div class="feature-card">
+        <div class="icon">📸</div>
+        <h3>Upload</h3>
         <p>Take a photo of mixed waste items</p>
       </div>
-      <div class="info-card">
-        <span class="info-icon">🤖</span>
-        <h4>Detect</h4>
+      <div class="feature-card">
+        <div class="icon">🤖</div>
+        <h3>Detect</h3>
         <p>AI identifies each item and material</p>
       </div>
-      <div class="info-card">
-        <span class="info-icon">♻️</span>
-        <h4>Dispose</h4>
+      <div class="feature-card">
+        <div class="icon">♻️</div>
+        <h3>Dispose</h3>
         <p>Get bin color + disposal instructions</p>
       </div>
+    </section>
+
+    <div class="camera-wrap">
+      <button class="camera-btn" type="button" id="openCameraBtn">📷 Use Live Camera</button>
     </div>
 
-   <form action="/predict" method="POST" enctype="multipart/form-data" id="upload-form">
-    
-    <!-- ADDED: Live Camera Button -->
-    <div style="text-align: center; margin-bottom: 15px;">
-        <button type="button" id="open-camera-btn" class="btn-secondary" style="padding: 10px 20px; border-radius: 8px; font-weight: bold;">
-            📷 Use Live Camera
-        </button>
-    </div>
+    <form id="uploadForm" method="POST" action="/predict" enctype="multipart/form-data">
+      <label class="dropzone" for="imageInput">
+        <div class="cam">📷</div>
+        <h3>Drag &amp; drop an image here</h3>
+        <p>or click to browse from your device</p>
+        <input id="imageInput" type="file" name="image" accept="image/*" hidden required>
+      </label>
+    </form>
 
-    <div class="upload-container" id="drop-zone">
-        <!-- Hidden file input -->
-        <input type="file" name="image" id="file-input" accept="image/*" style="display: none;" required>
-        
-        <!-- Initial State: Upload Prompt -->
-        <div id="upload-content">
-            <div style="font-size: 50px; margin-bottom: 10px;">📸</div>
-            <h3>Drag & drop an image here</h3>
-            <p style="color: #6b7280;">or click to browse from your device</p>
+    <!-- Four Streams -->
+    <section class="section">
+      <div class="section-head">
+        <div>
+          <h2>SWM Rules 2026 — Four Streams</h2>
+          <div class="section-sub">Locally aligned segregation categories for Mumbai households</div>
         </div>
-        
-        <!-- Selected State: Image Preview & Buttons -->
-        <div id="preview-container" style="display: none; text-align: center;">
-            <img id="image-preview" style="max-width: 100%; max-height: 300px; border-radius: 10px; margin-bottom: 15px;" />
-            
-            <div style="display: flex; gap: 10px; justify-content: center;">
-                <!-- Replace Button -->
-                <button type="button" id="replace-btn" class="btn-secondary" style="padding: 8px 16px; font-size: 14px;">
-                    🔄 Replace
-                </button>
-                <!-- Remove Button -->
-                <button type="button" id="remove-btn" class="btn-secondary" style="padding: 8px 16px; font-size: 14px; color: #dc2626; border-color: #fca5a5;">
-                    ❌ Remove
-                </button>
+      </div>
+      <div class="stream-grid">
+        {% for key, s in four_streams.items() %}
+        <div class="stream-card" style="border-top-color: {{ s.color }}; background: {{ s.bg }};">
+          <div class="stream-top">
+            <span class="stream-icon">{{ s.icon }}</span>
+            <span class="bin" style="background: {{ s.border }}; color: #1f2937;">{{ s.bin }}</span>
+          </div>
+          <h4 style="color: {{ s.color }};">{{ s.label }}</h4>
+          <p>{{ s.guidance }}</p>
+        </div>
+        {% endfor %}
+      </div>
+    </section>
+
+    <!-- Community Reports -->
+    <section class="section">
+      <div class="section-head">
+        <div>
+          <h2>Community Reports</h2>
+          <div class="section-sub">Report waste accumulation or missed collection in your society</div>
+        </div>
+        <div class="btn-row">
+          <a href="/report" class="btn btn-green">+ Report Issue</a>
+          <a href="/coordinator" class="btn btn-outline">Coordinator Dashboard</a>
+        </div>
+      </div>
+
+      <div class="reports-panel">
+        <div>
+          <div class="report-stats">
+            <div class="stat-box">
+              <div class="num">{{ open_count }}</div>
+              <div class="lbl">Open</div>
             </div>
+            <div class="stat-box">
+              <div class="num">{{ verified_count }}</div>
+              <div class="lbl">Verified</div>
+            </div>
+            <div class="stat-box">
+              <div class="num">{{ resolved_count }}</div>
+              <div class="lbl">Resolved</div>
+            </div>
+          </div>
+          <div class="trail-text">
+            <strong>Status trail:</strong> Open → Verified → Resolved.
+            Coordinator confirms reports before resolution.
+          </div>
         </div>
-    </div>
 
-    <!-- Submit Button -->
-    <button type="submit" id="submit-btn" class="btn-primary" style="margin-top: 20px; width: 100%; padding: 15px; font-size: 16px;" disabled>
-        Analyze Waste
-    </button>
-</form>
-
-    <p class="hint">
-      💡 <strong>Tip:</strong> For best results, use a clear photo with good lighting. Multiple waste items in one image are supported.
-    </p>
-
-    <!-- ===================== INFO SECTION ===================== -->
-    <section class="info-section">
-      <h2>How EcoSort AI Works</h2>
-      <div class="info-grid">
-        <div class="info-block">
-          <h4>🎯 Multi-Item Detection</h4>
-          <p>Unlike single-item classifiers, EcoSort detects <strong>multiple waste items in a single photo</strong> using YOLOv8 trained on the TACO dataset.</p>
-        </div>
-        <div class="info-block">
-          <h4>🗑️ Smart Disposal Logic</h4>
-          <p>Each detected material maps to a real-world <strong>bin color + disposal instruction</strong> — bridging the gap between "what is it" and "what to do".</p>
-        </div>
-        <div class="info-block">
-          <h4>📊 EcoScore Metric</h4>
-          <p>A unique 0–100 score that quantifies how recyclable a scan batch is — enabling <strong>tracking, gamification, and insights</strong> over time.</p>
-        </div>
-        <div class="info-block">
-          <h4>🌍 SDG Alignment</h4>
-          <p>Directly supports <strong>UN SDG 11 (Sustainable Cities)</strong>  through better waste segregation at the source.</p>
+        <div>
+          <span class="recent-title">Recent reports</span>
+          {% if recent_reports %}
+          <ul class="recent-list">
+            {% for r in recent_reports %}
+            <li>
+              <div>
+                <strong>{{ r.issue_type.replace('_', ' ').title() }}</strong>
+                <div class="recent-meta">{{ r.location or 'No location' }} · {{ r.category.title() }}</div>
+              </div>
+              {% if r.status == 'Open' %}
+                <span class="status-pill st-open">Open</span>
+              {% elif r.status == 'Verified' %}
+                <span class="status-pill st-verified">Verified</span>
+              {% else %}
+                <span class="status-pill st-resolved">Resolved</span>
+              {% endif %}
+            </li>
+            {% endfor %}
+          </ul>
+          {% else %}
+          <p class="section-sub">No reports yet. Click “Report Issue” to start the trail.</p>
+          {% endif %}
         </div>
       </div>
     </section>
+  </main>
+
+  <!-- Camera Modal -->
+  <div class="modal-backdrop" id="cameraModal">
+    <div class="modal">
+      <h3>Live Camera</h3>
+      <video id="cameraVideo" autoplay playsinline muted></video>
+      <div class="modal-actions">
+        <button type="button" id="captureBtn" class="capture">Capture &amp; Scan</button>
+        <button type="button" id="closeCameraBtn">Cancel</button>
+      </div>
+    </div>
   </div>
 
- <footer class="site-footer">
-    <div class="footer-content">
-      <div class="footer-col">
-        <div class="footer-brand">♻️ EcoSort AI</div>
-        <p class="footer-desc">Smart waste segregation &amp; disposal guidance, powered by YOLOv8.</p>
+  <!-- Green Footer -->
+  <footer class="footer">
+    <div class="footer-inner">
+      <div>
+        <h4>♻️ EcoSort AI</h4>
+        <p>
+          Smart waste segregation and disposal guidance system using YOLOv8,
+          aligned with SWM Rules 2026 and UN SDG 11 &amp; 12.
+        </p>
       </div>
-      <div class="footer-col">
-        <h5>Quick Links</h5>
-        <ul>
-          <li><a href="/">Scan Waste</a></li>
-          <li><a href="/dashboard">Dashboard</a></li>
-          <li><a href="/history">History</a></li>
-          <li><a href="/guide">Guide</a></li> 
-        </ul>
+      <div>
+        <h4>Quick Links</h4>
+        <div class="footer-links">
+          <a href="/">Scan</a>
+          <a href="/dashboard">Dashboard</a>
+          <a href="/report">Report Issue</a>
+          <a href="/coordinator">Coordinator</a>
+          <a href="/history">History</a>
+          <a href="/guide">Disposal Guide</a>
+        </div>
       </div>
-      <div class="footer-col">
-        <h5>Tech Stack</h5>
-        <ul>
-          <li>YOLOv8 &middot; TACO Dataset</li>
-          <li>Flask &middot; Python</li>
-          <li>Chart.js &middot; Tailwind CSS</li>
-        </ul>
+      <div>
+        <h4>MCW 2027 · PS 13</h4>
+        <p>
+          Community-Driven Waste Management · Theme 5: Mumbai Matters<br>
+          Avishkar 2026 prototype upgraded for four-stream guidance,
+          community reporting and verified tracking.
+        </p>
       </div>
     </div>
     <div class="footer-bottom">
-      <!-- CHANGED THIS LINE BELOW -->
-      <p>Developed for Avishkar Research Convention &middot; Aligned with UN SDG 11</p>
-      <p class="footer-copy">&copy; 2026 EcoSort AI</p>
+      <span>© 2026–2027 EcoSort AI · Thakur College of Engineering and Technology</span>
+      <span>Recognise → Guide → Report → Verify → Improve</span>
     </div>
-</footer>
+  </footer>
 
-  <!-- CAMERA MODAL MOVED HERE (Before the script!) -->
-  <div id="camera-modal" style="display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.8); z-index: 1000; align-items: center; justify-content: center; flex-direction: column;">
-      <div style="background: white; padding: 20px; border-radius: 12px; text-align: center; max-width: 90%; width: 600px;">
-          <h3 style="margin-top: 0; color: #333;">Live Camera</h3>
-          <video id="webcam" autoplay playsinline style="width: 100%; border-radius: 8px; background: #000; transform: scaleX(-1);"></video>
-          <canvas id="canvas" style="display: none;"></canvas>
-          
-          <div style="margin-top: 20px; display: flex; gap: 10px; justify-content: center;">
-              <button type="button" id="capture-btn" class="btn-primary" style="padding: 10px 20px; background-color: #047857; color: white; border: none; border-radius: 5px; cursor: pointer;">📸 Capture Photo</button>
-              <button type="button" id="close-camera-btn" class="btn-secondary" style="padding: 10px 20px; background-color: #e5e7eb; color: #333; border: none; border-radius: 5px; cursor: pointer;">Cancel</button>
-          </div>
-      </div>
-  </div>
+  <script>
+    const input = document.getElementById("imageInput");
+    const form = document.getElementById("uploadForm");
 
-<script>
-    const dropZone = document.getElementById('drop-zone');
-    const fileInput = document.getElementById('file-input');
-    const preview = document.getElementById('image-preview');
-    const uploadContent = document.getElementById('upload-content');
-    const previewContainer = document.getElementById('preview-container');
-    const submitBtn = document.getElementById('submit-btn');
-    const form = document.getElementById('upload-form');
-    const removeBtn = document.getElementById('remove-btn');
-    const replaceBtn = document.getElementById('replace-btn');
-
-    // Click on the dashed box opens file browser (only if no image is selected)
-    dropZone.addEventListener('click', (e) => {
-        if (e.target !== removeBtn && e.target !== replaceBtn) {
-            if (previewContainer.style.display === 'none') {
-                fileInput.click();
-            }
-        }
+    input.addEventListener("change", () => {
+      if (input.files && input.files.length) form.submit();
     });
 
-    // Replace button opens file browser
-    replaceBtn.addEventListener('click', (e) => {
-        e.stopPropagation();
-        fileInput.click();
+    const dz = document.querySelector(".dropzone");
+    dz.addEventListener("dragover", e => {
+      e.preventDefault();
+      dz.style.borderColor = "#059669";
+    });
+    dz.addEventListener("dragleave", () => {
+      dz.style.borderColor = "#cbd5e1";
+    });
+    dz.addEventListener("drop", e => {
+      e.preventDefault();
+      dz.style.borderColor = "#cbd5e1";
+      if (e.dataTransfer.files.length) {
+        input.files = e.dataTransfer.files;
+        form.submit();
+      }
     });
 
-    // Remove button clears the image
-    removeBtn.addEventListener('click', (e) => {
-        e.stopPropagation();
-        fileInput.value = ''; // Clear the file input
-        preview.src = ''; // Clear the image source
-        previewContainer.style.display = 'none';
-        uploadContent.style.display = 'block';
-        submitBtn.disabled = true; // Disable submit button again
-    });
-
-    // Drag and Drop events
-    dropZone.addEventListener('dragover', (e) => {
-        e.preventDefault();
-        dropZone.style.borderColor = '#047857'; 
-        dropZone.style.backgroundColor = '#ecfdf5';
-    });
-
-    dropZone.addEventListener('dragleave', () => {
-        dropZone.style.borderColor = '#9ca3af';
-        dropZone.style.backgroundColor = '#f9fafb';
-    });
-
-    dropZone.addEventListener('drop', (e) => {
-        e.preventDefault();
-        dropZone.style.borderColor = '#9ca3af';
-        dropZone.style.backgroundColor = '#f9fafb';
-        const file = e.dataTransfer.files[0];
-        if (file && file.type.startsWith('image/')) {
-            fileInput.files = e.dataTransfer.files;
-            showPreview(file);
-        }
-    });
-
-    // Handle file selection
-    fileInput.addEventListener('change', (e) => {
-        const file = e.target.files[0];
-        if (file) showPreview(file);
-    });
-
-    // Show image preview
-    function showPreview(file) {
-        const reader = new FileReader();
-        reader.onload = (e) => {
-            preview.src = e.target.result;
-            uploadContent.style.display = 'none';
-            previewContainer.style.display = 'block';
-            submitBtn.disabled = false; 
-        };
-        reader.readAsDataURL(file);
-    }
-
-    // Show loading state on submit
-    form.addEventListener('submit', () => {
-        submitBtn.innerHTML = '⏳ Analyzing... Please wait';
-        submitBtn.style.opacity = '0.7';
-        submitBtn.disabled = true;
-    });
-
-    // ==========================================
-    // LIVE CAMERA LOGIC
-    // ==========================================
-    const cameraModal = document.getElementById('camera-modal');
-    const openCameraBtn = document.getElementById('open-camera-btn');
-    const closeCameraBtn = document.getElementById('close-camera-btn');
-    const captureBtn = document.getElementById('capture-btn');
-    const video = document.getElementById('webcam');
-    const canvas = document.getElementById('canvas');
+    const openCameraBtn = document.getElementById("openCameraBtn");
+    const closeCameraBtn = document.getElementById("closeCameraBtn");
+    const captureBtn = document.getElementById("captureBtn");
+    const cameraModal = document.getElementById("cameraModal");
+    const cameraVideo = document.getElementById("cameraVideo");
     let stream = null;
 
-    openCameraBtn.addEventListener('click', async () => {
-        cameraModal.style.display = 'flex';
-        try {
-            // Try back camera first, fall back to front
-            stream = await navigator.mediaDevices.getUserMedia({ video: true }); 
-            video.srcObject = stream;
-        } catch (err) {
-            alert("Could not access camera. Please allow camera permissions in your browser.");
-            console.error(err);
-            closeCamera();
-        }
-    });
-
-    function closeCamera() {
-        cameraModal.style.display = 'none';
-        if (stream) {
-            stream.getTracks().forEach(track => track.stop());
-        }
+    async function startCamera() {
+      try {
+        stream = await navigator.mediaDevices.getUserMedia({
+          video: { facingMode: "environment" },
+          audio: false
+        });
+        cameraVideo.srcObject = stream;
+        cameraModal.classList.add("open");
+      } catch (err) {
+        alert("Camera access was blocked or unavailable.");
+        console.error(err);
+      }
     }
-    closeCameraBtn.addEventListener('click', closeCamera);
 
-    captureBtn.addEventListener('click', () => {
-        canvas.width = video.videoWidth;
-        canvas.height = video.videoHeight;
-        const context = canvas.getContext('2d');
-        
-        // Flip image for front-facing mirror effect
-        context.translate(canvas.width, 0);
-        context.scale(-1, 1);
-        context.drawImage(video, 0, 0, canvas.width, canvas.height);
-        
-        canvas.toBlob((blob) => {
-            const file = new File([blob], "webcam_capture.jpg", { type: "image/jpeg" });
-            const dataTransfer = new DataTransfer();
-            dataTransfer.items.add(file);
-            
-            fileInput.files = dataTransfer.files;
-            showPreview(file);
-            closeCamera();
-        }, 'image/jpeg', 0.95);
+    function stopCamera() {
+      if (stream) {
+        stream.getTracks().forEach(t => t.stop());
+        stream = null;
+      }
+      cameraModal.classList.remove("open");
+    }
+
+    openCameraBtn.addEventListener("click", startCamera);
+    closeCameraBtn.addEventListener("click", stopCamera);
+
+    captureBtn.addEventListener("click", () => {
+      const canvas = document.createElement("canvas");
+      canvas.width = cameraVideo.videoWidth || 640;
+      canvas.height = cameraVideo.videoHeight || 480;
+      const ctx = canvas.getContext("2d");
+      ctx.drawImage(cameraVideo, 0, 0, canvas.width, canvas.height);
+
+      canvas.toBlob(blob => {
+        if (!blob) return;
+        const file = new File([blob], "camera_capture.jpg", { type: "image/jpeg" });
+        const dt = new DataTransfer();
+        dt.items.add(file);
+        input.files = dt.files;
+        stopCamera();
+        form.submit();
+      }, "image/jpeg", 0.9);
     });
-</script>
-
-  <script src="{{ url_for('static', filename='js/main.js') }}"></script>
-  <script src="{{ url_for('static', filename='js/theme.js') }}"></script>
+  </script>
 </body>
 </html>

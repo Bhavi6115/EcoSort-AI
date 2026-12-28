@@ -1,154 +1,542 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8" />
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>EcoSort AI — Dashboard</title>
-  <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
   <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
-   <script>
-    (function () {
-      const saved = localStorage.getItem('ecosort-theme');
-      if (saved === 'dark') document.documentElement.setAttribute('data-theme', 'dark');
-    })();
-  </script>
+  <style>
+    :root {
+      --green: #059669;
+      --green-dark: #047857;
+      --text: #1f2937;
+      --muted: #6b7280;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: "Segoe UI", Calibri, Arial, sans-serif;
+      color: var(--text);
+      background: linear-gradient(180deg, #ecfdf5 0%, #f0fdfa 35%, #ffffff 100%);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+    }
+    main { flex: 1; max-width: 1180px; margin: 0 auto; padding: 28px 22px 10px; width: 100%; }
+
+    .navbar {
+      background: #ffffff;
+      border-bottom: 1px solid #e5e7eb;
+      padding: 14px 40px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      position: sticky;
+      top: 0;
+      z-index: 50;
+    }
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 20px;
+      font-weight: 700;
+      color: var(--green-dark);
+      text-decoration: none;
+    }
+    .nav-links { display: flex; align-items: center; gap: 24px; }
+    .nav-links a {
+      text-decoration: none;
+      color: #374151;
+      font-size: 15px;
+      font-weight: 500;
+      padding-bottom: 2px;
+      border-bottom: 2px solid transparent;
+    }
+    .nav-links a:hover { color: var(--green); }
+    .nav-links a.active {
+      color: var(--green);
+      border-bottom-color: var(--green);
+      font-weight: 600;
+    }
+    .theme-btn {
+      width: 36px; height: 36px;
+      border-radius: 50%;
+      border: 1px solid #e5e7eb;
+      background: #fff;
+      cursor: pointer;
+      font-size: 16px;
+    }
+
+    .page-title { margin: 4px 0 6px; font-size: 36px; font-weight: 800; color: #0f172a; }
+    .page-sub { margin: 0 0 24px; color: var(--green-dark); font-size: 17px; }
+
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 20px;
+      margin-bottom: 24px;
+    }
+    .kpi-card {
+      background: #fff;
+      border-radius: 18px;
+      padding: 26px 18px;
+      text-align: center;
+      border: 1px solid #e5e7eb;
+      box-shadow: 0 8px 22px rgba(5, 150, 105, 0.07);
+    }
+    .kpi-card .num {
+      font-size: 42px;
+      font-weight: 800;
+      color: #10b981;
+      line-height: 1.1;
+    }
+    .kpi-card .lbl {
+      margin-top: 6px;
+      font-size: 12.5px;
+      font-weight: 700;
+      color: #6b7280;
+      letter-spacing: 0.8px;
+      text-transform: uppercase;
+    }
+
+    .charts-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 22px;
+      margin-bottom: 26px;
+    }
+    .chart-card {
+      background: #fff;
+      border-radius: 18px;
+      padding: 20px 22px;
+      border: 1px solid #e5e7eb;
+      box-shadow: 0 8px 22px rgba(5, 150, 105, 0.06);
+    }
+    .chart-card h3 {
+      margin: 0 0 14px;
+      font-size: 16px;
+      color: var(--green-dark);
+    }
+    .chart-wrap { position: relative; height: 310px; }
+
+    .report-section-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-end;
+      flex-wrap: wrap;
+      gap: 12px;
+      margin: 28px 0 14px;
+    }
+    .report-section-head h2 {
+      margin: 0;
+      font-size: 22px;
+      color: var(--green-dark);
+    }
+    .report-section-sub {
+      font-size: 13.5px;
+      color: var(--muted);
+      margin-top: 2px;
+    }
+    .btn-row { display: flex; gap: 10px; flex-wrap: wrap; }
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      padding: 9px 16px;
+      border-radius: 9px;
+      font-size: 13.5px;
+      font-weight: 600;
+      text-decoration: none;
+      cursor: pointer;
+      border: none;
+    }
+    .btn-green { background: var(--green); color: #fff; }
+    .btn-green:hover { background: var(--green-dark); }
+    .btn-outline { background: #fff; color: var(--green-dark); border: 1px solid var(--green); }
+    .btn-outline:hover { background: #f0fdf4; }
+
+    .recent-card {
+      background: #fff;
+      border-radius: 18px;
+      padding: 18px 22px;
+      border: 1px solid #d1fae5;
+      box-shadow: 0 8px 22px rgba(5, 150, 105, 0.06);
+      margin-bottom: 10px;
+    }
+    .recent-title {
+      margin: 0 0 8px;
+      font-size: 14.5px;
+      font-weight: 700;
+      color: #111827;
+    }
+    .recent-list { list-style: none; padding: 0; margin: 0; font-size: 13.5px; }
+    .recent-list li {
+      padding: 10px 0;
+      border-bottom: 1px solid #f1f5f9;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+    }
+    .recent-list li:last-child { border-bottom: none; }
+    .recent-meta { color: #6b7280; font-size: 12px; margin-top: 2px; }
+    .status-pill {
+      padding: 3px 10px;
+      border-radius: 999px;
+      font-size: 11.5px;
+      font-weight: 700;
+      white-space: nowrap;
+    }
+    .st-open { background: #ffedd5; color: #c2410c; }
+    .st-verified { background: #dbeafe; color: #1d4ed8; }
+    .st-resolved { background: #dcfce7; color: #15803d; }
+
+    .footer {
+      margin-top: 30px;
+      background: linear-gradient(135deg, #064e3b 0%, #047857 100%);
+      color: #ecfdf5;
+      padding: 32px 40px 16px;
+    }
+    .footer-inner {
+      max-width: 1100px;
+      margin: 0 auto;
+      display: grid;
+      grid-template-columns: 1.4fr 1fr 1.3fr;
+      gap: 26px;
+    }
+    .footer h4 { margin: 0 0 9px; font-size: 15px; color: #fff; }
+    .footer p { margin: 0; font-size: 13.5px; color: #d1fae5; line-height: 1.6; }
+    .footer-links { display: flex; flex-direction: column; gap: 5px; }
+    .footer a { font-size: 13.5px; color: #d1fae5; text-decoration: none; }
+    .footer a:hover { color: #fff; text-decoration: underline; }
+    .footer-bottom {
+      max-width: 1100px;
+      margin: 20px auto 0;
+      padding-top: 13px;
+      border-top: 1px solid rgba(255,255,255,0.18);
+      display: flex;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 8px;
+      font-size: 12.5px;
+      color: #a7f3d0;
+    }
+
+    @media (max-width: 900px) {
+      .kpi-grid, .charts-grid, .footer-inner { grid-template-columns: 1fr; }
+      .navbar { padding: 14px 18px; }
+      .footer { padding: 24px 18px 14px; }
+    }
+  </style>
 </head>
 <body>
- <nav class="navbar">
-  <div class="nav-brand"><span>♻️ EcoSort AI</span></div>
-  <div class="nav-right">
-    <div class="nav-links">
+
+  <header class="navbar">
+    <a class="brand" href="/">♻️ EcoSort AI</a>
+    <nav class="nav-links">
       <a href="/">Scan</a>
-      <a href="/dashboard">Dashboard</a>
+      <a href="/dashboard" class="active">Dashboard</a>
+      <a href="/report">Report</a>
+      <a href="/coordinator">Coordinator</a>
       <a href="/history">History</a>
       <a href="/guide">Guide</a>
-    </div>
-    
-  </div>
-</nav>
-  <div class="container">
-    <header>
-      <h1>Analytics Dashboard</h1>
-      <p class="tagline">Track segregation performance over time</p>
-    </header>
+      <button class="theme-btn" title="Theme">🌙</button>
+    </nav>
+  </header>
 
-    <div class="kpi-grid">
-      <div class="kpi-card">
-        <span class="kpi-value">{{ total_scans }}</span>
-        <span class="kpi-label">Total Scans</span>
-      </div>
-      <div class="kpi-card">
-        <span class="kpi-value">{{ total_items }}</span>
-        <span class="kpi-label">Items Detected</span>
-      </div>
-      <div class="kpi-card">
-        <span class="kpi-value">{{ avg_score }}</span>
-        <span class="kpi-label">Avg EcoScore</span>
-      </div>
-    </div>
+  <main>
+    <h1 class="page-title">Analytics Dashboard</h1>
+    <p class="page-sub">Track segregation performance and community reports over time</p>
 
-    <div class="chart-grid">
-      <div class="chart-wrap">
+    <!-- KPI Cards -->
+    <section class="kpi-grid">
+      <div class="kpi-card">
+        <div class="num">{{ total_scans }}</div>
+        <div class="lbl">Total Scans</div>
+      </div>
+      <div class="kpi-card">
+        <div class="num">{{ total_items }}</div>
+        <div class="lbl">Items Detected</div>
+      </div>
+      <div class="kpi-card">
+        <div class="num">{{ avg_score }}</div>
+        <div class="lbl">Avg EcoScore</div>
+      </div>
+    </section>
+
+    <!-- Existing Charts -->
+    <section class="charts-grid">
+      <div class="chart-card">
         <h3>Material Distribution</h3>
-        <div class="chart-box"><canvas id="materialChart"></canvas></div>
+        <div class="chart-wrap">
+          <canvas id="materialChart"></canvas>
+        </div>
       </div>
-      <div class="chart-wrap">
+      <div class="chart-card">
         <h3>EcoScore Trend</h3>
-        <div class="chart-box"><canvas id="trendChart"></canvas></div>
+        <div class="chart-wrap">
+          <canvas id="ecoTrendChart"></canvas>
+        </div>
+      </div>
+    </section>
+
+    <!-- Report Tracking Graphs -->
+    <div class="report-section-head">
+      <div>
+        <h2>Community Report Tracking</h2>
+        <div class="report-section-sub">
+          Total reports: <strong>{{ total_reports }}</strong> · Open {{ open_count }} · Verified {{ verified_count }} · Resolved {{ resolved_count }}
+        </div>
+      </div>
+      <div class="btn-row">
+        <a href="/report" class="btn btn-green">+ Report Issue</a>
+        <a href="/coordinator" class="btn btn-outline">Coordinator Dashboard</a>
       </div>
     </div>
 
-    <div class="history-wrap">
-      <h3>Recent Scans</h3>
-      {% if history %}
-        <table class="history-table">
-          <thead>
-            <tr>
-              <th>Time</th>
-              <th>Items</th>
-              <th>Materials</th>
-              <th>EcoScore</th>
-              <th>Grade</th>
-              <th>Actions</th>
-            </tr>
-          </thead>
-          <tbody>
-            {% for h in history[:10] %}
-              <tr class="clickable-row" data-href="/scan/{{ h.id }}">
-                <td>{{ h.timestamp.replace('T', ' ') }}</td>
-                <td>{{ h.num_items }}</td>
-                <td>
-                  {% for mat, cnt in h.materials.items() %}
-                    {{ mat }} ({{ cnt }}){% if not loop.last %}, {% endif %}
-                  {% endfor %}
-                </td>
-                <td>{{ h.eco_score }}</td>
-                <td><span class="grade grade-{{ h.grade }}">{{ h.grade }}</span></td>
-                <td>
-                  <form action="/delete/{{ h.id }}" method="POST"
-                        onsubmit="return confirm('Delete this scan?');"
-                        class="inline-form"
-                        onclick="event.stopPropagation();">
-                    <button type="submit" class="btn-delete-sm" title="Delete">🗑️</button>
-                  </form>
-                </td>
-              </tr>
-            {% endfor %}
-          </tbody>
-        </table>
+    <section class="charts-grid">
+      <div class="chart-card">
+        <h3>Reports by Status</h3>
+        <div class="chart-wrap">
+          <canvas id="reportStatusChart"></canvas>
+        </div>
+      </div>
+      <div class="chart-card">
+        <h3>Reports by Waste Stream</h3>
+        <div class="chart-wrap">
+          <canvas id="reportCategoryChart"></canvas>
+        </div>
+      </div>
+    </section>
+
+    <!-- Recent reports compact list -->
+    <section class="recent-card">
+      <h3 class="recent-title">Recent reports</h3>
+      {% if recent_reports %}
+      <ul class="recent-list">
+        {% for r in recent_reports %}
+        <li>
+          <div>
+            <strong>{{ r.issue_type.replace('_', ' ').title() }}</strong>
+            <div class="recent-meta">
+              {{ r.location or 'No location' }} · {{ r.category.title() }} · {{ r.timestamp.replace('T', ' ') }}
+            </div>
+          </div>
+          {% if r.status == 'Open' %}
+            <span class="status-pill st-open">Open</span>
+          {% elif r.status == 'Verified' %}
+            <span class="status-pill st-verified">Verified</span>
+          {% else %}
+            <span class="status-pill st-resolved">Resolved</span>
+          {% endif %}
+        </li>
+        {% endfor %}
+      </ul>
       {% else %}
-        <p class="empty">No scans yet. <a href="/">Upload an image →</a></p>
+      <p class="report-section-sub" style="margin:0;">No reports yet.</p>
       {% endif %}
-    </div>
+    </section>
+  </main>
 
-    {% if history %}
-      <form action="/reset" method="POST" onsubmit="return confirm('Clear all history?');">
-        <button type="submit" class="btn-danger">Reset History</button>
-      </form>
-    {% endif %}
-  </div>
-   <!-- ===================== FOOTER ===================== -->
- <footer class="site-footer">
-    <div class="footer-content">
-      <div class="footer-col">
-        <div class="footer-brand">♻️ EcoSort AI</div>
-        <p class="footer-desc">Smart waste segregation &amp; disposal guidance, powered by YOLOv8.</p>
+  <footer class="footer">
+    <div class="footer-inner">
+      <div>
+        <h4>♻️ EcoSort AI</h4>
+        <p>
+          Smart waste segregation and disposal guidance system using YOLOv8,
+          aligned with SWM Rules 2026 and UN SDG 11 &amp; 12.
+        </p>
       </div>
-      <div class="footer-col">
-        <h5>Quick Links</h5>
-        <ul>
-          <li><a href="/">Scan Waste</a></li>
-          <li><a href="/dashboard">Dashboard</a></li>
-          <li><a href="/history">History</a></li>
-          <li><a href="/guide">Guide</a></li> 
-        </ul>
+      <div>
+        <h4>Quick Links</h4>
+        <div class="footer-links">
+          <a href="/">Scan</a>
+          <a href="/dashboard">Dashboard</a>
+          <a href="/report">Report Issue</a>
+          <a href="/coordinator">Coordinator</a>
+          <a href="/history">History</a>
+          <a href="/guide">Disposal Guide</a>
+        </div>
       </div>
-      <div class="footer-col">
-        <h5>Tech Stack</h5>
-        <ul>
-          <li>YOLOv8 &middot; TACO Dataset</li>
-          <li>Flask &middot; Python</li>
-          <li>Chart.js &middot; Tailwind CSS</li>
-        </ul>
+      <div>
+        <h4>MCW 2027 · PS 13</h4>
+        <p>
+          Community-Driven Waste Management · Theme 5: Mumbai Matters<br>
+          Avishkar 2026 prototype upgraded for four-stream guidance,
+          community reporting and verified tracking.
+        </p>
       </div>
     </div>
     <div class="footer-bottom">
-      <!-- CHANGED THIS LINE BELOW -->
-      <p>Developed for Avishkar Research Convention &middot; Aligned with UN SDG 11 </p>
-      <p class="footer-copy">&copy; 2026 EcoSort AI</p>
+      <span>© 2026–2027 EcoSort AI · Thakur College of Engineering and Technology</span>
+      <span>Recognise → Guide → Report → Verify → Improve</span>
     </div>
-</footer>
-  
+  </footer>
 
-  <script id="dashboard-data" type="application/json">{{ {"materialTotals": material_totals, "history": history} | tojson }}</script>
-  <script src="{{ url_for('static', filename='js/dashboard.js') }}"></script>
+  <script id="material-data" type="application/json">{{ material_totals|tojson }}</script>
+  <script id="history-data" type="application/json">{{ history|tojson }}</script>
+  <script id="report-category-data" type="application/json">{{ report_category_totals|default({})|tojson }}</script>
   <script>
-    document.querySelectorAll('.clickable-row').forEach(row => {
-      row.addEventListener('click', (e) => {
-        if (e.target.closest('form')) return;
-        window.location.href = row.dataset.href;
-      });
+    // 1. Material Distribution
+    const materialData = JSON.parse(document.getElementById("material-data").textContent || "{}");
+    const materialLabels = Object.keys(materialData);
+    const materialValues = Object.values(materialData);
+
+    const palette = {
+      Cardboard: "#b45309",
+      Glass: "#16a34a",
+      Metal: "#eab308",
+      Plastic: "#dc2626",
+      Trash: "#111827",
+      Paper: "#0284c7",
+      Organic: "#65a30d",
+      Other: "#64748b"
+    };
+    const colors = materialLabels.map((l, i) =>
+      palette[l] || ["#0ea5e9", "#f97316", "#8b5cf6", "#14b8a6"][i % 4]
+    );
+
+    new Chart(document.getElementById("materialChart"), {
+      type: "doughnut",
+      data: {
+        labels: materialLabels,
+        datasets: [{
+          data: materialValues,
+          backgroundColor: colors,
+          borderWidth: 2,
+          borderColor: "#ffffff"
+        }]
+      },
+      options: {
+        responsive: true,
+        maintainAspectRatio: false,
+        cutout: "62%",
+        plugins: {
+          legend: { position: "bottom", labels: { boxWidth: 12, padding: 14 } }
+        }
+      }
+    });
+
+    // 2. EcoScore Trend
+    const history = JSON.parse(document.getElementById("history-data").textContent || "[]");
+    const ordered = [...history].reverse();
+    const labels = ordered.map(h => {
+      const t = h.timestamp || "";
+      return t.replace("T", " ").slice(5, 16);
+    });
+    const scores = ordered.map(h => h.eco_score ?? 0);
+
+    new Chart(document.getElementById("ecoTrendChart"), {
+      type: "line",
+      data: {
+        labels: labels,
+        datasets: [{
+          label: "EcoScore",
+          data: scores,
+          borderColor: "#059669",
+          backgroundColor: "rgba(5, 150, 105, 0.12)",
+          fill: true,
+          tension: 0.35,
+          pointRadius: 4,
+          pointBackgroundColor: "#059669",
+          borderWidth: 2.5
+        }]
+      },
+      options: {
+        responsive: true,
+        maintainAspectRatio: false,
+        plugins: { legend: { display: false } },
+        scales: {
+          y: { beginAtZero: true, max: 100, grid: { color: "#e5e7eb" } },
+          x: { ticks: { maxRotation: 45, minRotation: 45, font: { size: 10 } } }
+        }
+      }
+    });
+
+    // 3. Reports by Status
+    const openCount = {{ open_count|default(0) }};
+    const verifiedCount = {{ verified_count|default(0) }};
+    const resolvedCount = {{ resolved_count|default(0) }};
+    const totalReports = openCount + verifiedCount + resolvedCount;
+
+    new Chart(document.getElementById("reportStatusChart"), {
+      type: "doughnut",
+      data: {
+        labels: ["Open", "Verified", "Resolved"],
+        datasets: [{
+          data: totalReports ? [openCount, verifiedCount, resolvedCount] : [1, 0, 0],
+          backgroundColor: totalReports
+            ? ["#f97316", "#2563eb", "#16a34a"]
+            : ["#e5e7eb"],
+          borderWidth: 2,
+          borderColor: "#ffffff"
+        }]
+      },
+      options: {
+        responsive: true,
+        maintainAspectRatio: false,
+        cutout: "62%",
+        plugins: {
+          legend: { position: "bottom", labels: { boxWidth: 12, padding: 14 } },
+          tooltip: {
+            callbacks: {
+              label: ctx => totalReports ? `${ctx.label}: ${ctx.raw}` : "No reports yet"
+            }
+          }
+        }
+      }
+    });
+
+    // 4. Reports by Waste Stream / Category
+    const catData = JSON.parse(document.getElementById("report-category-data").textContent || "{}");
+    const catLabelsRaw = Object.keys(catData);
+    const catValues = Object.values(catData);
+
+    const prettyName = {
+      mixed: "Mixed",
+      wet: "Wet",
+      dry: "Dry",
+      sanitary: "Sanitary",
+      special: "Special Care"
+    };
+    const catLabels = catLabelsRaw.map(k => prettyName[k] || k);
+
+    const catColors = catLabelsRaw.map(k => ({
+      wet: "#16a34a",
+      dry: "#2563eb",
+      sanitary: "#dc2626",
+      special: "#d97706",
+      mixed: "#64748b"
+    }[k] || "#059669"));
+
+    new Chart(document.getElementById("reportCategoryChart"), {
+      type: "bar",
+      data: {
+        labels: catLabels.length ? catLabels : ["No reports"],
+        datasets: [{
+          label: "Reports",
+          data: catLabels.length ? catValues : [0],
+          backgroundColor: catLabels.length ? catColors : ["#e5e7eb"],
+          borderRadius: 8,
+          maxBarThickness: 54
+        }]
+      },
+      options: {
+        responsive: true,
+        maintainAspectRatio: false,
+        plugins: { legend: { display: false } },
+        scales: {
+          y: {
+            beginAtZero: true,
+            ticks: { precision: 0 },
+            grid: { color: "#e5e7eb" }
+          },
+          x: {
+            grid: { display: false }
+          }
+        }
+      }
     });
   </script>
-  <script src="{{ url_for('static', filename='js/theme.js') }}"></script>
 </body>
 </html>

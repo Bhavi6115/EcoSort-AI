@@ -383,16 +383,6 @@
     "grade": "C"
   },
   {
-    "id": "a6c35c1f2c124bc3b0b29a4102387f87",
-    "timestamp": "2026-12-10T02:11:16",
-    "filename": "a6c35c1f2c124bc3b0b29a4102387f87.jpg",
-    "annotated": "a6c35c1f2c124bc3b0b29a4102387f87_annotated.jpg",
-    "num_items": 0,
-    "materials": {},
-    "eco_score": 0,
-    "grade": "N/A"
-  },
-  {
     "id": "d61ba73e1f554b90af02c0209d924cca",
     "timestamp": "2026-12-10T02:11:35",
     "filename": "d61ba73e1f554b90af02c0209d924cca.jpg",
@@ -404,6 +394,21 @@
       "metal": 1
     },
     "eco_score": 27.9,
+    "grade": "D"
+  },
+  {
+    "id": "b39d76b86fd94ecda4c7788eaaef9153",
+    "timestamp": "2026-12-28T22:36:22",
+    "filename": "b39d76b86fd94ecda4c7788eaaef9153.jpg",
+    "annotated": "b39d76b86fd94ecda4c7788eaaef9153_annotated.jpg",
+    "num_items": 13,
+    "materials": {
+      "trash": 5,
+      "metal": 2,
+      "plastic": 4,
+      "cardboard": 2
+    },
+    "eco_score": 24.8,
     "grade": "D"
   }
 ]
