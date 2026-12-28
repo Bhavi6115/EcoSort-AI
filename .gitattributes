@@ -1,8 +1,9 @@
-# Count Flask Jinja templates as Python (or hide HTML from language stats)
+# Force all Flask HTML templates to count as Python on GitHub
+*.html linguist-language=Python
 templates/*.html linguist-language=Python
 
-# Ignore uploads, outputs, model runs, sample json from language stats
+# Hide generated / static / run files from language bar
+runs/* linguist-detectable=false
 static/uploads/* linguist-detectable=false
 static/output/* linguist-detectable=false
-runs/* linguist-detectable=false
 data/*.json linguist-detectable=false
