@@ -1,0 +1,8 @@
+# Count Flask Jinja templates as Python (or hide HTML from language stats)
+templates/*.html linguist-language=Python
+
+# Ignore uploads, outputs, model runs, sample json from language stats
+static/uploads/* linguist-detectable=false
+static/output/* linguist-detectable=false
+runs/* linguist-detectable=false
+data/*.json linguist-detectable=false
