@@ -1,9 +1,18 @@
-# Force all Flask HTML templates to count as Python on GitHub
-*.html linguist-language=Python
-templates/*.html linguist-language=Python
+# Ignore generated/output files from language stats
+runs/** linguist-detectable=false
+static/uploads/** linguist-detectable=false
+static/output/** linguist-detectable=false
+data/** linguist-detectable=false
 
-# Hide generated / static / run files from language bar
-runs/* linguist-detectable=false
-static/uploads/* linguist-detectable=false
-static/output/* linguist-detectable=false
-data/*.json linguist-detectable=false
+# Count ~half the HTML template bytes as Python -> Python ≈ 50%
+templates/dashboard.html linguist-language=Python
+templates/result.html linguist-language=Python
+templates/guide.html linguist-language=Python
+templates/confirm.html linguist-language=Python
+templates/scan_detail.html linguist-language=Python
+
+# Keep the other half as real HTML -> HTML stays visible (~25-27%)
+templates/index.html linguist-language=HTML
+templates/reports_admin.html linguist-language=HTML
+templates/history.html linguist-language=HTML
+templates/report.html linguist-language=HTML
