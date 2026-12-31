@@ -1,223 +1,359 @@
-# ♻️ EcoSort AI: Smart Waste Segregation & Disposal System
+# ♻️ EcoSort AI — Community Waste Intelligence & Smart Segregation Platform
 
-![Python](https://img.shields.io/badge/Python-3.10+-blue.svg)
-![Flask](https://img.shields.io/badge/Flask-3.0.0-green.svg)
-![YOLOv8](https://img.shields.io/badge/YOLOv8-Ultralytics-yellow.svg)
-![License](https://img.shields.io/badge/License-MIT-purple.svg)
+![Python](https://img.shields.io/badge/Python-3.10+-blue)
+![Flask](https://img.shields.io/badge/Flask-3.0.0-green)
+![YOLOv8](https://img.shields.io/badge/YOLOv8-Ultralytics-yellow)
+![Computer Vision](https://img.shields.io/badge/AI-Computer%20Vision-purple)
+![Status](https://img.shields.io/badge/Status-Active%20Development-brightgreen)
 
-**EcoSort AI** is a software-only, AI-powered web application designed to bridge the gap between waste identification and correct disposal practices. Aligned with **UN Sustainable Development Goals SDG 11 (Sustainable Cities and Communities) and SDG 12 (Responsible Consumption and Production)**, the platform helps users identify waste and make informed disposal decisions using a simple web interface, without requiring expensive hardware.
+**Recognise. Segregate. Report. Improve.**
+
+EcoSort AI is an AI-powered waste identification and community waste-management platform designed to make waste segregation more accessible and encourage responsible waste disposal.
+
+Originally developed as a smart waste segregation system, EcoSort AI is being extended for **Mumbai Climate Week 2027 – Theme 5: Mumbai Matters, Problem Statement 13: Community-Driven Waste Management.**
+
+The platform combines computer vision-based waste detection, disposal guidance, four-stream segregation references, community issue reporting and coordinator-based report tracking.
+
+Its broader objective is to connect individual waste identification with community-level waste-management action.
+
+---
+
+## 🌱 Problem Statement
+
+Improper waste segregation, unmanaged waste accumulation and missed waste collection contribute to environmental pollution and challenges in urban waste management.
+
+Although people may recognise that waste should be segregated, identifying the correct category and reporting local waste-management problems can still be difficult.
+
+Community participation also requires a practical way to report issues and track whether they have been addressed.
+
+**EcoSort AI aims to bridge this gap through AI-assisted waste identification and a community reporting workflow.**
 
 ## ✨ Key Features
 
-- **Multi-Item Detection:** Uses a YOLOv8 model to detect multiple waste items in a single image.
-- **6-Class Material Mapping:** Maps 18 raw waste classes into six disposal categories: Cardboard, Glass, Metal, Paper, Plastic, and Trash.
-- **EcoScore Metric:** Calculates a sustainability score from 0 to 100 based on the recyclability of detected materials, encouraging responsible waste disposal.
-- **Smart Disposal Guidance:** Provides actionable bin-color recommendations to help users segregate waste correctly.
-- **DIY Upcycling Ideas:** Suggests creative ways to reuse suitable waste materials and support a circular economy.
-- **Dark Mode:** Provides a persistent dark mode toggle for a personalized browsing experience.
-- **Analytics Dashboard:** Uses interactive Chart.js visualizations to display waste detection statistics and sustainability insights.
-- **Responsive Interface:** Features a modern glassmorphism-inspired UI designed for different screen sizes.
+### 1. AI-Powered Waste Detection
+
+- Uses a custom-trained YOLOv8 model based on the TACO waste dataset.
+- Detects multiple waste objects in a single image.
+- Supports 18 trained waste classes.
+- Uses full-image and overlapping-tile inference to improve detection of smaller objects.
+- Includes person-aware filtering to reduce false detections on clothing and human bodies.
+- Produces annotated images with detected objects and confidence scores.
+
+### 2. Intelligent Material Classification
+
+Maps the 18 detected waste classes into six broader material categories:
+
+| Category | Examples |
+|---|---|
+| Cardboard | Cartons and packaging |
+| Glass | Broken glass |
+| Metal | Cans, aluminium foil and pop tabs |
+| Paper | Paper waste |
+| Plastic | Bottles, caps, wrappers and containers |
+| Trash | Cigarettes, styrofoam and miscellaneous litter |
+
+### 3. Four-Stream Waste Segregation Guidance
+
+Provides a four-stream segregation reference in the application:
+
+| Waste stream | Reference bin | Examples |
+|---|---|---|
+| Wet Waste | Green | Food scraps, vegetable peels and garden waste |
+| Dry Waste | Blue | Paper, cardboard, plastic, glass and metal |
+| Sanitary Waste | Red | Sanitary products and hygiene waste |
+| Special Care Waste | Yellow | Batteries, bulbs, e-waste and chemical containers |
+
+The platform presents disposal guidance to encourage source-level segregation. Actual collection and bin-colour instructions should follow the applicable local authority guidelines.
+
+### 4. Human-Assisted Classification
+
+- Provides an optional confirmation interface for uncertain AI classifications.
+- Allows users to select the appropriate waste stream.
+- Displays corresponding segregation guidance.
+- Supports a human-in-the-loop approach where automated classification may be uncertain.
+
+### 5. Community Waste Reporting
+
+A dedicated reporting interface allows community members to report:
+
+- Waste accumulation.
+- Missed waste collection.
+- Mixed waste and segregation issues.
+
+Reports can include:
+- Waste category.
+- Society, block or location details.
+- Optional photographic evidence.
+- A short description of the issue.
+
+### 6. Coordinator Dashboard
+
+A dedicated coordinator interface supports basic community report management.
+
+The current report workflow follows:
+
+**Open → Verified → Resolved**
+
+Coordinators can review submitted reports, inspect available photographs and update their status.
+
+### 7. Analytics Dashboard
+
+The dashboard brings individual waste scans and community reporting statistics together.
+
+Existing analytics include:
+- Total waste scans.
+- Number of detected items.
+- Average EcoScore.
+- Material distribution.
+- EcoScore trends.
+- Community reports by status.
+- Community reports by waste category.
+- Recent community reporting activity.
+
+### 8. EcoScore and Disposal Guidance
+
+EcoSort calculates an application-defined EcoScore from 0 to 100 based on the detected materials and their configured recyclability weights.
+
+The application also provides disposal instructions and DIY upcycling ideas for supported material categories.
+
+**Note:** EcoScore is an experimental application metric, not an official environmental certification or measurement of actual waste recovery.
+
+---
+
+## 🏗️ System Architecture
+
+```text
+                  COMMUNITY / USER
+                         |
+             +-----------+-----------+
+             |                       |
+             v                       v
+       Waste Image             Community Issue
+         Upload                    Reporting
+             |                       |
+             v                       v
+        FLASK WEB APPLICATION
+             |
+       +-----+-----------------------+
+       |                             |
+       v                             v
+  YOLOv8 Detection              Report Management
+       |                             |
+       v                             v
+  18 Waste Classes              Report Storage
+       |                             |
+       v                             v
+  6 Material Groups             Open / Verified /
+       |                         Resolved Workflow
+       v                             |
+  EcoScore & Disposal                |
+  Guidance                           |
+       |                             |
+       +-------------+---------------+
+                     |
+                     v
+              ANALYTICS DASHBOARD
+                     |
+                     v
+          Waste & Community Insights
+```
 
 ## 🛠️ Technology Stack
 
 | Category | Technologies |
 |---|---|
-| Machine Learning | YOLOv8s, Ultralytics, PyTorch |
+| Programming Language | Python |
+| Machine Learning | YOLOv8, Ultralytics |
+| Deep Learning | PyTorch |
 | Dataset | TACO Dataset |
-| Backend | Python, Flask |
+| Backend | Flask |
+| Frontend | HTML5, CSS3, JavaScript |
 | Templating | Jinja2 |
-| Frontend | HTML5, Vanilla JavaScript, CSS3 |
-| Data Visualization | Chart.js |
-| Interface Design | Responsive UI, Glassmorphism, Dark Mode |
-
-## 🏗️ System Architecture
-
-```text
-              User
-               |
-               v
-       Web Application
-      HTML, CSS, JavaScript
-               |
-               v
-          Flask Backend
-               |
-               v
-       YOLOv8 Detection Model
-               |
-               v
-       Waste Classification
-               |
-               v
-      Material Category Mapping
-               |
-               v
-       EcoScore Calculation
-               |
-               v
-    Disposal & Upcycling Guidance
-               |
-               v
-       Results and Analytics
-```
-
-## 🚀 How to Run Locally
-
-Follow these steps to set up and run EcoSort AI on your local machine.
-
-### Prerequisites
-
-Ensure you have the following installed:
-
-- Python 3.10 or later
-- pip (Python package manager)
-- Git
-- A code editor such as Visual Studio Code
-
-### 1. Clone the Repository
-
-```bash
-git clone https://github.com/YOUR_USERNAME/EcoSort-AI.git
-cd EcoSort-AI
-```
-
-Replace `YOUR_USERNAME` with your GitHub username or use your actual repository URL.
-
-### 2. Create and Activate a Virtual Environment
-
-**Windows (PowerShell):**
-
-```powershell
-python -m venv venv
-.\venv\Scripts\Activate.ps1
-```
-
-**Windows (Command Prompt):**
-
-```cmd
-python -m venv venv
-venv\Scripts\activate.bat
-```
-
-**macOS / Linux:**
-
-```bash
-python3 -m venv venv
-source venv/bin/activate
-```
-
-### 3. Install Dependencies
-
-Install the required Python packages:
-
-```bash
-pip install -r requirements.txt
-```
-
-If the project does not contain a `requirements.txt` file, create one containing the dependencies actually used by your application, such as Flask, Ultralytics, and PyTorch.
-
-### 4. Configure the Model
-
-Ensure the trained YOLOv8 model weights are available at the path expected by your Flask application.
-
-For example, if your application loads a file named `best.pt`, verify that the file exists in the configured model directory.
-
-> Note: The trained model weights must be supplied separately if they are not included in the repository.
-
-### 5. Run the Flask Application
-
-Start the application using:
-
-```bash
-python app.py
-```
-
-Once the Flask server starts successfully, open the following URL in your browser:
-
-**http://127.0.0.1:5000**
-
-You can now upload a waste image and explore the available detection, classification, disposal guidance, and analytics features.
+| Image Processing | Pillow, NumPy |
+| Data Visualisation | Chart.js |
+| Storage | JSON-based local storage |
+| Deployment Configuration | Render, Gunicorn |
 
 ## 📂 Project Structure
-
-A suggested project structure is shown below. Adapt the paths to match your actual implementation.
 
 ```text
 EcoSort-AI/
 │
 ├── app.py
+├── streams.py
 ├── requirements.txt
+├── render.yaml
 ├── README.md
 │
-├── models/
-│   └── best.pt
+├── model/
+│   ├── best.pt
+│   └── best_v2.pt
+│
+├── data/
+│   ├── history.json
+│   └── reports.json
+│
+├── utils/
+│   ├── detector.py
+│   ├── disposal.py
+│   └── scoring.py
 │
 ├── templates/
 │   ├── index.html
-│   └── ...
+│   ├── result.html
+│   ├── dashboard.html
+│   ├── history.html
+│   ├── scan_detail.html
+│   ├── guide.html
+│   ├── report.html
+│   ├── reports_admin.html
+│   └── confirm.html
 │
 ├── static/
 │   ├── css/
 │   │   └── style.css
 │   ├── js/
-│   │   └── script.js
-│   └── images/
+│   │   ├── dashboard.js
+│   │   ├── main.js
+│   │   ├── result.js
+│   │   ├── scan.js
+│   │   └── theme.js
+│   ├── uploads/
+│   └── output/
 │
-├── uploads/
-│
-└── venv/
+└── yolov8s-pose.pt
 ```
 
-> The `models/`, `uploads/`, and other directory names are illustrative. Use the actual folder structure expected by your code. Avoid committing virtual environments, temporary uploads, or unnecessarily large model files to GitHub.
+## 🚀 Getting Started
 
-## ♻️ Waste Classification Categories
+### Prerequisites
 
-EcoSort AI maps detected waste classes into six broader disposal categories.
+- Python 3.10 or later.
+- pip.
+- Git.
+- Visual Studio Code or another code editor.
 
-| Category | Example Materials |
-|---|---|
-| Cardboard | Packaging boxes, cardboard containers |
-| Glass | Glass bottles, jars |
-| Metal | Metal cans, scrap metal |
-| Paper | Newspapers, paper sheets |
-| Plastic | Plastic bottles, packaging |
-| Trash | Non-recyclable or miscellaneous waste |
+### 1. Clone the Repository
 
-The final classification depends on the classes supported by the trained model. Actual disposal requirements may vary by local waste-management guidelines.
+```powershell
+git clone https://github.com/Bhavi6115/EcoSort-AI.git
+cd EcoSort-AI
+```
 
-## 🌍 Sustainable Development Goals
+### 2. Create a Virtual Environment
 
-EcoSort AI supports the following United Nations Sustainable Development Goals:
+```powershell
+python -m venv venv
+```
 
-- **SDG 11 – Sustainable Cities and Communities:** Encourages cleaner communities through improved waste segregation and responsible disposal practices.
-- **SDG 12 – Responsible Consumption and Production:** Promotes recycling, material reuse, and waste reduction through informed disposal decisions.
+Activate it:
 
-## 🔮 Future Enhancements
+```powershell
+.\venv\Scripts\Activate.ps1
+```
 
-Potential future improvements include:
+### 3. Install Dependencies
 
-- Expand the waste detection model with additional material classes.
-- Improve model accuracy using a larger and more diverse dataset.
-- Add user accounts and personalized waste-management history.
-- Generate downloadable PDF reports containing detection results and impact statistics.
-- Integrate location-aware waste collection and recycling facility information.
-- Add multilingual support for broader accessibility.
-- Improve EcoScore calculations using transparent, category-specific sustainability rules.
-- Deploy the application to a cloud hosting platform.
+```powershell
+python -m pip install --upgrade pip
+pip install -r requirements.txt
+```
 
-## ⚠️ Limitations
+### 4. Verify Model Files
 
-- Detection accuracy depends on image quality, lighting, object overlap, and model training.
-- Waste classification is limited to the categories supported by the trained model.
-- Bin-color recommendations should be adapted to local waste-management rules.
-- The EcoScore is an application-defined sustainability metric, not an official environmental certification.
-- The application requires a compatible Python environment and trained model weights.
+Ensure the following files are available:
 
-## 🎯 Conclusion
+```text
+model/best_v2.pt
+yolov8s-pose.pt
+```
 
-EcoSort AI demonstrates how computer vision and web technologies can help make waste identification and segregation more accessible. By combining multi-item detection, material classification, disposal recommendations, and sustainability analytics, the project aims to encourage responsible waste-management habits and support a cleaner, more sustainable environment.
+The custom waste detection model is loaded from `model/best_v2.pt`. The pose model is used for person-aware detection filtering.
+
+### 5. Run the Application
+
+```powershell
+python app.py
+```
+
+Open the application:
+
+**http://127.0.0.1:5000**
+
+You can now explore waste scanning, classification, disposal guidance, community reporting, coordinator management and analytics.
 
 ---
 
-**Built with ♻️ Python, Flask, YOLOv8, PyTorch, HTML, CSS, JavaScript, and Chart.js.**
+## 🌍 Sustainability Alignment
 
+### Mumbai Climate Week 2027
+
+**Theme 5 – Mumbai Matters**
+
+**Primary Problem Statement: Community-Driven Waste Management**
+
+EcoSort AI addresses this challenge through an integrated approach:
+
+- Encouraging source-level waste segregation.
+- Improving access to waste identification and disposal guidance.
+- Enabling community members to report local waste issues.
+- Providing coordinators with a basic report verification and tracking workflow.
+- Presenting community reporting and waste classification insights through analytics.
+
+**Additional relevance:**
+
+Theme 4 – Climate Projections & Sustainability  
+Sustainable Packaging and Plastic Waste.
+
+The existing plastic detection capabilities can support the identification and classification of discarded plastic packaging and materials.
+
+### United Nations Sustainable Development Goals
+
+- **SDG 11 – Sustainable Cities and Communities:** Supports cleaner and more sustainable communities through accessible waste-management practices.
+- **SDG 12 – Responsible Consumption and Production:** Encourages responsible disposal, segregation, recycling awareness and material reuse.
+
+---
+
+## 🔮 Future Development Roadmap
+
+The following features are planned improvements and are not presented as completed functionality.
+
+| Planned enhancement | Objective |
+|---|---|
+| Improved AI-to-stream mapping | Improve classification reliability across the four waste streams |
+| Persistent human feedback | Save user-confirmed classifications for evaluation |
+| User authentication | Support different community and coordinator roles |
+| Database migration | Replace JSON storage with a scalable database |
+| Waste hotspot mapping | Visualise recurring waste accumulation reports geographically |
+| Collection management | Assign and track waste collection activities |
+| Verified waste recovery records | Record actual collected and recovered quantities |
+| Impact analytics | Measure community participation and verified waste recovery |
+| Multilingual support | Improve accessibility for local communities |
+| Deployment improvements | Support reliable multi-user usage and persistent storage |
+
+## ⚠️ Current Limitations
+
+- Detection performance depends on image quality, lighting, object overlap and model training.
+- AI classification is limited to the 18 classes supported by the existing trained model.
+- Four-stream guidance is currently provided as a reference and does not mean the detector can independently identify every wet, sanitary or special-care waste item.
+- Human confirmation is currently a guidance workflow; persistent feedback storage is planned.
+- Community reports and scan history use local JSON files.
+- Coordinator functionality is currently an early prototype and requires authentication and access controls before public deployment.
+- The application does not currently measure actual collected waste weight, recycling outcomes or carbon savings.
+- Waste disposal recommendations should be validated against local municipal procedures.
+
+## 🎯 Vision
+
+EcoSort AI aims to move beyond individual waste detection towards a connected community waste-management platform.
+
+By combining computer vision, responsible segregation guidance and community reporting, the project seeks to make waste-management participation more accessible and support cleaner, more sustainable urban communities.
+
+**From identifying waste to enabling community action.**
+
+---
+
+**Built with ♻️ Python, Flask, YOLOv8, PyTorch, HTML, CSS, JavaScript and Chart.js.**
+
+**Project:** EcoSort AI  
+**Competition Alignment:** Mumbai Climate Week 2027 – Theme 5, Problem Statement 13  
+**Repository:** [github.com/Bhavi6115/EcoSort-AI](https://github.com/Bhavi6115/EcoSort-AI)
